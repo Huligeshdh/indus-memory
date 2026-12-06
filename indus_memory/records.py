@@ -421,6 +421,7 @@ class RuleProposal:
     decided_by: Optional[str] = None
     decision_note: Optional[str] = None
     resulting_rule_id: Optional[str] = None
+    source_record_id: Optional[str] = None
 
     def validate(self) -> None:
         if not self.trigger.strip():
@@ -451,6 +452,7 @@ class RuleProposal:
             "decided_by": self.decided_by,
             "decision_note": self.decision_note,
             "resulting_rule_id": self.resulting_rule_id,
+            "source_record_id": self.source_record_id,
         }
 
     @classmethod
@@ -471,6 +473,7 @@ class RuleProposal:
             decided_by=d.get("decided_by"),
             decision_note=d.get("decision_note"),
             resulting_rule_id=d.get("resulting_rule_id"),
+            source_record_id=d.get("source_record_id"),
         )
 
     def to_rule(self, approved_by: str = "user") -> MemoryRecord:

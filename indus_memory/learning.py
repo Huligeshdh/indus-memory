@@ -114,6 +114,66 @@ def draft_proposal(
     return proposal
 
 
+#: A rule should read as an instruction. These openings mark the user's own words as
+#: already imperative, so the quote is better than a third-person summary of it.
+_IMPERATIVE_START = re.compile(
+    r"^(do|don'?t|never|always|stop|avoid|create|use|keep|run|ask|modify|delete|"
+    r"overwrite|only|prefer|cite|lead|check|verify|read|write)\b",
+    re.I,
+)
+
+
+def _rule_text(record, override: Optional[str] = None) -> str:
+    """Choose the most instructive phrasing available for a rule."""
+    if override:
+        return override.strip().rstrip(" .")
+
+    quote = (record.source.quote or "").strip()
+    if quote and _IMPERATIVE_START.match(quote):
+        text = quote.rstrip(" .")
+        return text[0].upper() + text[1:]
+
+    return record.content.strip().rstrip(" .")
+
+
+def promote_record(
+    store,
+    record_id: str,
+    trigger: Optional[str] = None,
+    scope: Optional[str] = None,
+    behaviour: Optional[str] = None,
+) -> RuleProposal:
+    """Turn an existing memory that describes *behaviour* into a rule proposal.
+
+    Used for memories saved as ordinary personal facts that are really instructions —
+    "never ask for passwords", "create new only". They bypassed the approval gate by
+    being classified as facts, so this puts them back through it.
+
+    The original record stays active until the proposal is approved. Rejecting the
+    proposal leaves the memory exactly as it was.
+    """
+    record = store.get(record_id)
+
+    if trigger:
+        resolved_trigger = trigger
+    elif record.scope == "global":
+        resolved_trigger = "on every task"
+    else:
+        resolved_trigger = f"when working on {record.scope.split(':', 1)[-1]}"
+
+    proposal = RuleProposal(
+        trigger=resolved_trigger,
+        mistake="",
+        correct_behaviour=_rule_text(record, behaviour),
+        scope=scope or record.scope,
+        evidence_quote=record.source.quote or record.content,
+        confidence=min(float(record.confidence), 1.0),
+        source_record_id=record.id,
+    )
+    proposal.validate()
+    return store.add_proposal(proposal)
+
+
 def review(store) -> List[Dict[str, object]]:
     """Pending proposals with a human-readable summary of each."""
     out: List[Dict[str, object]] = []

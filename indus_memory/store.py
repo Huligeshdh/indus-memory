@@ -127,7 +127,7 @@ class Store:
 
         manifest = {
             "schema_version": 1,
-            "install_version": "1.0.4",
+            "install_version": "1.0.5",
             "mode": mode,
             "l0": l0,
             "created_at": utcnow(),
@@ -548,6 +548,17 @@ class Store:
             proposal.resulting_rule_id = rule.id
             self._audit("rule.approved", rule.id, actor=approved_by,
                         note=f"from proposal {proposal_id}")
+
+            # A proposal promoted from a memory record retires that record, so the
+            # digest does not show the same instruction twice.
+            if proposal.source_record_id:
+                try:
+                    self.set_validity(
+                        proposal.source_record_id, "expired",
+                        note=f"promoted to rule {rule.id}",
+                    )
+                except NotFoundError:
+                    pass
             _append_jsonl(self.root / "proposals" / "pending.jsonl", proposal.to_dict())
             self._bump_counters()
             return {"rule_id": rule.id, "proposal_id": proposal_id}

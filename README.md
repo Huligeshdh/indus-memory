@@ -3,7 +3,7 @@
 Persistent memory for [Indus](https://indus.sarvam.ai) — so Indus remembers your
 projects, your preferences and your corrections across separate conversations.
 
-**Status: 1.0.0 — all seven phases built.** 245 tests passing, retrieval benchmarked.
+**Status: 1.0.5 — all seven phases built.** 256 tests passing, retrieval benchmarked.
 Extraction, project memory, approval-gated learning, git sync and an install validator
 all work on a local store. Encryption is the one thing not built, and the install says
 so rather than implying otherwise.
@@ -27,6 +27,73 @@ honest about the platform it runs on:
 The honest one-liner: **memory starts when you install it, and saves what you tell it
 to save.** If you expect retroactive memory of last month's chats, this is not that,
 and no Indus project can be.
+
+---
+
+## Install in Indus — the master prompt
+
+Push this repo to your own GitHub account first, then paste the block below into
+Indus (Cowork → **Chat**, or a new **Agent**). Replace `<YOUR-USERNAME>` in both
+places.
+
+```
+Install Indus Memory from this repository:
+https://github.com/<YOUR-USERNAME>/indus-memory
+
+Store repo to create: <YOUR-USERNAME>/indus-memory-store  (private)
+
+Follow INSTALL.md in that repository exactly, in order. Rules for this install:
+
+1. Run the capability preflight in step 2 BEFORE changing anything, and show me
+   the result table. Do not skip a row and do not mark anything as working that
+   you have not actually tested in this session.
+2. Do not delete, overwrite or modify any existing repo, skill, agent or knowledge
+   base. Create new ones only. If a name is taken, ask me for a new name.
+3. Do not ask me for passwords, API keys or tokens at any point.
+4. After each step, tell me in one line what you did and whether it worked.
+5. At the end, run the persistence self-test in step 8 and report the result
+   honestly. If it fails, say which layer failed and what the fallback is.
+   Do not report success unless the test actually returned the nonce.
+6. If a capability is unavailable, follow docs/CAPABILITY-FALLBACKS.md and tell me
+   which mode I am in (write / packet / local).
+7. Anything that describes how you should behave — never ask for credentials, never
+   overwrite existing things — is a rule, not a memory. Save it as a proposal and
+   wait for my approval. Do not file it as a personal record.
+8. When you are done, print: install mode, trigger phrase, store repo URL, and what
+   is unsupported on my account.
+```
+
+### What it will do
+
+| Step | Result |
+|---|---|
+| Preflight | Tests each capability and reports a table before changing anything |
+| Store | Creates a **private** repo for your memories, or falls back to local-only |
+| Skill | Installs the `mem:` protocol, or packages it for manual upload |
+| L0 | Puts a compiled digest in a Knowledge Base, or prints one to paste |
+| Self-test | Writes a nonce and asks you to confirm it in a new chat |
+
+### Then verify
+
+Open a **new** chat and send:
+
+```
+mem: recall install probe
+```
+
+The nonce must come back. If it does not, the install report will say which layer
+failed — believe it over any green tick.
+
+### If your account cannot create skills or Knowledge Bases
+
+The install degrades to **paste mode** and that still works. Keep the store on your
+machine and print the block before each session:
+
+```bash
+indus-memory boot ~/.indus-memory --save
+```
+
+Paste `digest/BOOT.md` as the first message. That is the whole manual routine.
 
 ---
 
@@ -102,7 +169,7 @@ commands are the guaranteed path.
 Phase 2 adds a dependency-free local store. No network, no services, Python 3.9+.
 
 ```bash
-python -m unittest discover -s tests        # 245 tests
+python -m unittest discover -s tests        # 256 tests
 python -m indus_memory.benchmark            # recall@5 1.000, MRR 0.913
 
 python -m indus_memory init ~/.indus-memory
@@ -130,7 +197,7 @@ INSTALL_PROMPT.md          copy-paste install prompt
 INSTALL.md                 agent-executable install, 9 steps, with preflight
 indus-memory/              the skill bundle: SKILL.md + references/
 indus_memory/              the engine (see the module map below)
-tests/                     245 tests, stdlib unittest, no dependencies
+tests/                     256 tests, stdlib unittest, no dependencies
 bench/golden.json          retrieval benchmark dataset
 pyproject.toml             packaging; provides the `indus-memory` command
 docs/COMPATIBILITY.md      what Indus supports and what it doesn't
@@ -168,7 +235,7 @@ examples/                  three worked conversations
 | `sync.py` | Git push/pull, union conflicts, pre-push secret scan |
 | `benchmark.py` | recall@k, precision@k, MRR, negative accuracy |
 | `validate.py` | Install validation with an honest final warning |
-| `cli.py` | 40 commands |
+| `cli.py` | 41 commands |
 
 ---
 
@@ -211,7 +278,7 @@ until history is rewritten, which is stated plainly rather than glossed over.
 | 4 — Project and personal memory, multilingual | ✅ complete |
 | 5 — Learning with approval and recurrence tracking | ✅ complete |
 | 6 — GitHub sync: push, pull, conflict, restore, secret scan | ✅ complete |
-| 7 — Automated tests, benchmark results, install validation | ✅ complete — 245 tests |
+| 7 — Automated tests, benchmark results, install validation | ✅ complete — 256 tests |
 | 8 — Encryption at rest | ⬜ not built; the install says so |
 
 Phase 1 was deliberately native-only. An engine cannot run inside Indus, so shipping

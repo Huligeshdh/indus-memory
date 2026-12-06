@@ -242,3 +242,83 @@ class TestProjectUpdate(Base):
     def test_update_missing_project_raises(self):
         with self.assertRaises(ProjectError):
             projects.update_project(self.store, "nope", description="x")
+
+
+class TestPromoteBehaviouralMemory(Base):
+    """A behavioural line saved as a personal record must go through the gate."""
+
+    def _behavioural_record(self, content="Never wants to be asked for passwords.",
+                            quote="Do not ask me for passwords at any point."):
+        record = MemoryRecord(
+            content=content,
+            category="personal",
+            scope="global",
+            normalized_key="global:security:no-credentials",
+            source=Source(quote=quote, captured_at="2026-12-06T10:00:00Z"),
+            created_at="2026-12-06T10:00:00Z",
+            updated_at="2026-12-06T10:00:00Z",
+        )
+        return self.store.add(record)
+
+    def test_promote_creates_pending_not_active(self):
+        record = self._behavioural_record()
+        proposal = learning.promote_record(self.store, record.id)
+        self.assertEqual(proposal.status, "pending")
+        self.assertEqual(self.store.active_rules(), [])
+        self.assertEqual(proposal.source_record_id, record.id)
+
+    def test_original_record_stays_active_until_approval(self):
+        record = self._behavioural_record()
+        learning.promote_record(self.store, record.id)
+        self.assertEqual(self.store.get(record.id).validity.status, "active")
+
+    def test_approval_creates_rule_and_retires_record(self):
+        record = self._behavioural_record()
+        proposal = learning.promote_record(self.store, record.id)
+        rule = learning.apply_approved(self.store, proposal.id, confirmed=True)
+
+        self.assertEqual(rule.category, "rule")
+        self.assertEqual(len(self.store.active_rules()), 1)
+        # The source record is expired so the digest does not show it twice.
+        self.assertEqual(self.store.get(record.id).validity.status, "expired")
+
+    def test_rejection_leaves_the_record_untouched(self):
+        record = self._behavioural_record()
+        proposal = learning.promote_record(self.store, record.id)
+        learning.reject(self.store, proposal.id, reason="not a rule")
+        self.assertEqual(self.store.active_rules(), [])
+        self.assertEqual(self.store.get(record.id).validity.status, "active")
+
+    def test_rule_uses_imperative_quote_over_third_person_summary(self):
+        record = self._behavioural_record(
+            content="Never wants to be asked for passwords.",
+            quote="Do not ask me for passwords at any point.",
+        )
+        proposal = learning.promote_record(self.store, record.id)
+        self.assertTrue(proposal.correct_behaviour.startswith("Do not ask"))
+
+    def test_falls_back_to_content_when_quote_is_not_imperative(self):
+        record = self._behavioural_record(
+            content="Prefers no preamble in answers.",
+            quote="hmm yeah I like it short",
+        )
+        proposal = learning.promote_record(self.store, record.id)
+        self.assertEqual(proposal.correct_behaviour, "Prefers no preamble in answers")
+
+    def test_behaviour_override_wins(self):
+        record = self._behavioural_record()
+        proposal = learning.promote_record(
+            self.store, record.id, behaviour="Never request or store credentials"
+        )
+        self.assertEqual(proposal.correct_behaviour, "Never request or store credentials")
+
+    def test_trigger_defaults_by_scope(self):
+        record = self._behavioural_record()
+        self.assertEqual(
+            learning.promote_record(self.store, record.id).trigger, "on every task"
+        )
+
+    def test_missing_record_raises(self):
+        from indus_memory.store import NotFoundError
+        with self.assertRaises(NotFoundError):
+            learning.promote_record(self.store, "mem_NOPE")

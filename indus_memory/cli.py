@@ -560,6 +560,23 @@ def cmd_learn(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_promote(args: argparse.Namespace) -> int:
+    store = Store.open(args.path)
+    try:
+        proposal = learning.promote_record(
+            store, args.id, trigger=args.trigger, scope=args.scope,
+            behaviour=args.behaviour,
+        )
+    except NotFoundError as exc:
+        return _err(str(exc))
+    print(f"Proposal {proposal.id} created from {args.id} — PENDING, not active.")
+    print(f"  When: {proposal.trigger}")
+    print(f"  Then: {proposal.correct_behaviour}")
+    print(f"  Evidence: {proposal.evidence_quote}")
+    print(f"Activate with: approve <path> {proposal.id} --yes")
+    return 0
+
+
 def cmd_recurrence(args: argparse.Namespace) -> int:
     store = Store.open(args.path)
     rows = learning.recurrence_summary(store)
@@ -854,6 +871,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--text", required=True)
     p.add_argument("--scope", default="global")
     p.set_defaults(func=cmd_learn)
+
+    p = sub.add_parser("promote", help="turn a behavioural memory into a rule proposal")
+    p.add_argument("path")
+    p.add_argument("id")
+    p.add_argument("--trigger", default=None)
+    p.add_argument("--scope", default=None)
+    p.add_argument("--behaviour", default=None, help="override the rule wording")
+    p.set_defaults(func=cmd_promote)
 
     p = sub.add_parser("recurrence", help="violation counts per rule")
     p.add_argument("path")

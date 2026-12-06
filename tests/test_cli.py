@@ -340,3 +340,43 @@ class ProjectUpdateCommandTest(unittest.TestCase):
         code, out = run(["project-update", self.store, "indus-memory"])
         self.assertEqual(code, 1)
         self.assertIn("at least one", out)
+
+
+class PromoteCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-prom-"))
+        self.store = str(self.tmp / "store")
+        run(["init", self.store])
+        run(["add", self.store, "--category", "personal",
+             "--key", "global:security:no-credentials",
+             "--content", "Never wants to be asked for passwords.",
+             "--quote", "Do not ask me for passwords at any point."])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _record_id(self):
+        _, out = run(["list", self.store])
+        return out.split("mem_")[1].split()[0].join(["mem_", ""])
+
+    def test_promote_then_approve_moves_to_rules(self):
+        _, listing = run(["list", self.store])
+        record_id = "mem_" + listing.split("mem_")[1].split()[0]
+
+        code, out = run(["promote", self.store, record_id, "--trigger", "on every task"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("PENDING", out)
+
+        _, rules = run(["rules", self.store])
+        self.assertIn("No active rules", rules)
+
+        proposal_id = out.split("prop_")[1].split()[0]
+        code, out = run(["approve", self.store, "prop_" + proposal_id, "--yes"])
+        self.assertEqual(code, 0, out)
+
+        _, rules = run(["rules", self.store])
+        self.assertIn("Do not ask me for passwords", rules)
+
+    def test_promote_unknown_record(self):
+        code, out = run(["promote", self.store, "mem_NOPE"])
+        self.assertEqual(code, 1)

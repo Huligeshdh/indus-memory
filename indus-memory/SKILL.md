@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: Indus Memory
-  version: "1.0.4"
+  version: "1.0.5"
   phase: "all phases (engine runs outside Indus)"
 ---
 
@@ -115,6 +115,13 @@ that will matter beyond this conversation:
 
 Do **not** write: small talk, transient state ("I'm on my phone"), anything the
 user asked you to forget, secrets (see Section 8), or your own speculation.
+
+**A statement about how you should behave is never a record.** "Never ask me for
+passwords", "always create new instead of overwriting", "don't summarise" — these are
+instructions, not facts about the user. They go through the proposal flow in Section 5,
+even when the user phrases them as a preference. Filing one as a `personal` record
+puts a rule into effect that the user never approved, which is the one thing this
+skill must not do.
 
 ### 4.2 The extraction pass
 

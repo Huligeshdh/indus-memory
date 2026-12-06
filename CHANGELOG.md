@@ -3,6 +3,50 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.5] — 2026-12-06
+
+The approval gate had a hole, found by reading the digest a live install produced.
+
+### The hole
+
+The install saved two behavioural instructions as ordinary personal memories:
+
+```
+## Standing rules
+None approved yet.
+
+## About the user
+- Never wants to be asked for passwords, API keys or tokens in chat.
+- Wants installs run non-destructively: create new only, never modify or overwrite ...
+```
+
+Those are rules — they constrain behaviour — but they sat in a facts section and never
+passed the gate. The brief this project is built to is explicit: no permanent
+behavioural rule without approval. Filing one as a fact bypasses that entirely.
+
+### Added
+
+- `indus-memory promote <path> <record_id>` — turns a behavioural memory into a
+  **pending** rule proposal, preserving its evidence quote.
+- `--behaviour` to override the wording, and `--trigger` / `--scope` for placement.
+- Approving a promoted proposal **expires the source record**, so the digest shows the
+  instruction once, in Standing rules, rather than twice.
+- Rejecting it leaves the original memory untouched.
+
+### Changed
+
+- Rule wording prefers the user's imperative quote over a third-person summary.
+  "Never wants to be asked for passwords" becomes "Do not ask me for passwords at any
+  point" — the sentence the user actually wrote.
+- `INSTALL.md` step 7 and `SKILL.md` §4.1 now state that a statement about how the
+  assistant should behave is **never** a record, even when phrased as a preference.
+- README gains the master install prompt, including the behavioural-memory rule as
+  step 7 of the install instructions.
+
+- 11 new tests (245 → 256).
+
+---
+
 ## [1.0.4] — 2026-12-06
 
 Found in the digest after recording a new decision: the project heading still read

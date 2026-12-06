@@ -20,7 +20,7 @@ Read, in this order:
 3. `docs/CAPABILITY-FALLBACKS.md` — what to do when something is unavailable
 4. `docs/MEMORY-SCHEMA.md` — the record format
 
-Report: *"Read 4 files. Installing Indus Memory v1.0.4."*
+Report: *"Read 4 files. Installing Indus Memory v1.0.5."*
 
 If you cannot read these files, stop. The connector is not working and nothing
 below will work either.
@@ -172,6 +172,21 @@ question: *"What should I remember about how you like to work?"*
 
 Do not invent a preference to fill the space.
 
+**If the seed memory describes how *you* should behave, it is not a record.** Lines
+like "never ask for passwords" or "create new only, never overwrite" are instructions,
+and instructions must go through the approval gate. Save them with `propose`, not
+`add`:
+
+```
+indus-memory propose <store> \
+  --trigger "on every task" \
+  --behaviour "Do not ask for passwords, API keys or tokens at any point" \
+  --quote "Do not ask me for passwords, API keys or tokens at any point."
+```
+
+Then tell the user it is pending and ask them to approve it. A behavioural line saved
+as a `personal` record has skipped the gate that exists to protect them.
+
 **Every record must satisfy these two rules, or the store cannot dedupe:**
 
 - `scope` is `global` or `project:<slug>` — never a category
@@ -238,7 +253,7 @@ Print, in this shape:
 
 ```
 INDUS MEMORY — INSTALL REPORT
-Version: 1.0.4
+Version: 1.0.5
 Mode: write | packet | local
 L0 layer: kb | kb-read | paste
 Store: https://github.com/<user>/indus-memory-store  (private)
