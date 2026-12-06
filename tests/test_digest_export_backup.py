@@ -263,3 +263,51 @@ class TestBootBlock(Base):
         probe = run_probe(self.store)
         boot = (self.store.root / "digest" / "BOOT.md").read_text()
         self.assertIn(probe["nonce"], boot)
+
+
+class TestRestoreAfterRepair(Base):
+    """A repaired store has invalid history underneath a valid current state."""
+
+    def _store_with_bad_history(self):
+        """Write a bad line, then a repaired line for the same id."""
+        shard = self.store.root / "memories" / "personal.jsonl"
+        bad = record(normalized_key="personal:workstyle:non_destructive").to_dict()
+        good = record(normalized_key="global:workstyle:non-destructive").to_dict()
+        bad["id"] = good["id"] = "mem_REPAIRED01"
+        bad["hash"] = "sha256:bad"
+        good["hash"] = "sha256:good"
+        shard.write_text(
+            json.dumps(bad) + "\n" + json.dumps(good) + "\n", encoding="utf-8"
+        )
+
+    def test_restore_accepts_invalid_history(self):
+        self._store_with_bad_history()
+        archive = self.store.backup(self.tmp / "snap.zip")
+        restored = Store.restore(archive, self.tmp / "restored")
+        store = Store.open(restored)
+        self.assertEqual(store.get("mem_REPAIRED01").normalized_key,
+                         "global:workstyle:non-destructive")
+
+    def test_restore_still_rejects_invalid_current_record(self):
+        shard = self.store.root / "memories" / "personal.jsonl"
+        bad = record().to_dict()
+        bad["content"] = ""          # invalid, and it is the only line
+        shard.write_text(json.dumps(bad) + "\n", encoding="utf-8")
+        archive = self.store.backup(self.tmp / "snap.zip")
+        with self.assertRaises(StoreError) as ctx:
+            Store.restore(archive, self.tmp / "restored2")
+        self.assertIn("invalid current record", str(ctx.exception))
+
+    def test_restore_rejects_malformed_json(self):
+        shard = self.store.root / "memories" / "personal.jsonl"
+        shard.write_text("{not json\n", encoding="utf-8")
+        archive = self.store.backup(self.tmp / "snap.zip")
+        with self.assertRaises(Exception):
+            Store.restore(archive, self.tmp / "restored3")
+
+    def test_roundtrip_preserves_history(self):
+        self._store_with_bad_history()
+        archive = self.store.backup(self.tmp / "snap.zip")
+        restored = Store.restore(archive, self.tmp / "restored4")
+        history = Store.open(restored).history("mem_REPAIRED01")
+        self.assertEqual(len(history), 2)

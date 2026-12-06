@@ -20,7 +20,7 @@ Read, in this order:
 3. `docs/CAPABILITY-FALLBACKS.md` — what to do when something is unavailable
 4. `docs/MEMORY-SCHEMA.md` — the record format
 
-Report: *"Read 4 files. Installing Indus Memory v1.0.5."*
+Report: *"Read 4 files. Installing Indus Memory v1.0.6."*
 
 If you cannot read these files, stop. The connector is not working and nothing
 below will work either.
@@ -253,7 +253,7 @@ Print, in this shape:
 
 ```
 INDUS MEMORY — INSTALL REPORT
-Version: 1.0.5
+Version: 1.0.6
 Mode: write | packet | local
 L0 layer: kb | kb-read | paste
 Store: https://github.com/<user>/indus-memory-store  (private)

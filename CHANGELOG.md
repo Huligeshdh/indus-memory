@@ -3,6 +3,38 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.6] — 2026-12-06
+
+Found by testing a real backup — which is the only way to find it.
+
+### Fixed
+
+**`restore` rejected a store that `repair` had fixed.** It validated *every* line in
+every JSONL file. The store is append-only, so a repaired record still has its old,
+now-invalid lines underneath the corrected one:
+
+```
+{"id":"mem_X", "normalized_key":"personal:workstyle:non_destructive"}   <- history
+{"id":"mem_X", "normalized_key":"global:workstyle:non-destructive"}     <- current
+```
+
+Restore read the first line, failed, and refused the archive — meaning a backup taken
+after any repair could never be restored. The failure message was accurate but the
+rule was wrong: **a backup should be judged on its current state, not its history.**
+
+Now only the last line per id is validated. Malformed JSON still fails, and an invalid
+*current* record still fails with "archive contains an invalid current record".
+
+### Unchanged, and worth stating
+
+A failed restore leaves nothing behind — it extracts to a staging directory, validates,
+and only then moves into place. In the reported failure the target directory was never
+created, so there was nothing to clean up.
+
+- 4 new tests (256 → 260).
+
+---
+
 ## [1.0.5] — 2026-12-06
 
 The approval gate had a hole, found by reading the digest a live install produced.

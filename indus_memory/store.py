@@ -127,7 +127,7 @@ class Store:
 
         manifest = {
             "schema_version": 1,
-            "install_version": "1.0.5",
+            "install_version": "1.0.6",
             "mode": mode,
             "l0": l0,
             "created_at": utcnow(),
@@ -705,11 +705,28 @@ class Store:
             if not (staging / MANIFEST_NAME).exists():
                 raise StoreError("archive is not an Indus Memory store (no MANIFEST.json)")
 
-            # Verify every record parses before anything is moved into place.
+            # Verify the *current* version of every record before anything is moved
+            # into place.
+            #
+            # Not every line: the store is append-only, so a record that was repaired
+            # still has its old, now-invalid lines underneath. Validating history
+            # rejects a perfectly good store — which is exactly what happened to a
+            # real backup after `repair` rewrote four keys.
             store = Store(staging)
             for path in store._record_files():
-                for row in _read_jsonl(path):
-                    MemoryRecord.from_dict(row).validate()
+                rows = _read_jsonl(path)      # raises on malformed JSON, which is corruption
+                latest: Dict[str, Dict[str, Any]] = {}
+                for row in rows:
+                    record_id = row.get("id")
+                    if isinstance(record_id, str) and record_id:
+                        latest[record_id] = row
+                for record_id, row in latest.items():
+                    try:
+                        MemoryRecord.from_dict(row).validate()
+                    except ValidationError as exc:
+                        raise StoreError(
+                            f"archive contains an invalid current record ({record_id}): {exc}"
+                        ) from exc
 
             if dest.exists():
                 shutil.rmtree(dest)

@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: Indus Memory
-  version: "1.0.5"
+  version: "1.0.6"
   phase: "all phases (engine runs outside Indus)"
 ---
 
