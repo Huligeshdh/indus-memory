@@ -30,7 +30,10 @@ MAX_CONTENT = 1000
 _KEY_RE = re.compile(
     r"^(global|project:[a-z0-9][a-z0-9-]*):[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$"
 )
-_ID_RE = re.compile(r"^[a-z]+_[A-Za-z0-9]{6,32}$")
+_SCOPE_RE = re.compile(r"^project:[a-z0-9][a-z0-9-]*$")
+# The prefix is a type tag; the body is opaque. Underscores are allowed in the
+# body because agents reasonably generate ids like mem_probe_906a29a6.
+_ID_RE = re.compile(r"^[a-z]+_[A-Za-z0-9][A-Za-z0-9_]{5,40}$")
 _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z?$")
 
 
@@ -283,6 +286,12 @@ class MemoryRecord:
 
         if not self.normalized_key:
             raise ValidationError("normalized_key is required")
+        if not (self.scope == "global" or _SCOPE_RE.match(self.scope)):
+            raise ValidationError(
+                "scope must be 'global' or 'project:<slug>', got "
+                f"{self.scope!r}. The category (personal/episodic/project) is not a scope."
+            )
+
         if not _KEY_RE.match(self.normalized_key):
             raise ValidationError(
                 "normalized_key must look like 'global:topic:aspect' or "

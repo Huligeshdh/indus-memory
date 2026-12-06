@@ -5,7 +5,7 @@ What has actually been run, on what, and what remains unproven.
 ## Test suite
 
 ```
-Ran 213 tests in 61.973s
+Ran 227 tests in 61.973s
 
 OK
 ```
@@ -18,17 +18,17 @@ python -m unittest discover -s tests -v
 
 | File | Tests | Covers |
 |---|---|---|
-| `test_records.py` | 26 | Schema, invariants I1/I2/I6/I7, hashing, secret patterns |
-| `test_store.py` | 30 | CRUD, history, sharding, dedupe, contradiction, proposals, audit |
+| `test_records.py` | 30 | Schema, invariants I1/I2/I6/I7, hashing, secret patterns |
+| `test_store.py` | 37 | CRUD, history, sharding, dedupe, contradiction, proposals, audit |
 | `test_query.py` | 27 | Five-factor scoring, filtering, negative results |
 | `test_digest_export_backup.py` | 14 | Digest compilation, secret withholding, export, backup/restore |
-| `test_cli.py` | 25 | Every CLI command, including the approval gate |
+| `test_cli.py` | 28 | Every CLI command, including the approval gate |
 | `test_extract_consolidate.py` | 39 | Extraction, language detection, consolidation, regressions |
 | `test_projects_learning.py` | 29 | Projects, decisions, issues, learning, recurrence |
 | `test_sync.py` | 13 | Git init/push/pull/clone, union conflicts, secret blocking |
 | `test_benchmark.py` | 10 | Harness correctness and quality floors |
 
-Total: 213.
+Total: 227.
 
 ## Install validation
 
@@ -123,7 +123,7 @@ Stated plainly, because the alternative is a README that lies.
 
 ```bash
 cd indus-memory
-python -m unittest discover -s tests -v        # 213 tests
+python -m unittest discover -s tests -v        # 227 tests
 python -m indus_memory.benchmark -v            # retrieval numbers
 indus-memory init /tmp/store                   # fresh store
 indus-memory validate-install /tmp/store       # the report above

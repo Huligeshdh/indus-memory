@@ -357,6 +357,29 @@ def cmd_rules(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_repair(args: argparse.Namespace) -> int:
+    store = Store.open(args.path)
+    changes = store.repair_keys(dry_run=args.dry_run)
+    if not changes:
+        print("All scopes and keys conform. Nothing to repair.")
+        return 0
+    skipped = [c for c in changes if not c.get("ok", True)]
+    for change in changes:
+        print(f"{change['id']}")
+        if change.get("ok", True):
+            if change["old_scope"] != change["new_scope"]:
+                print(f"  scope: {change['old_scope']} -> {change['new_scope']}")
+            print(f"  key:   {change['old_key']} -> {change['new_key']}")
+        else:
+            print(f"  SKIPPED — {change.get('error')}")
+    verb = "would be repaired" if args.dry_run else "repaired"
+    print(f"\n{len(changes) - len(skipped)} record(s) {verb}, {len(skipped)} skipped.")
+    if not args.dry_run:
+        problems = store.validate_store()
+        print("integrity:", "ok" if not problems else problems)
+    return 0
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     store = Store.open(args.path)
     if args.file:
@@ -732,6 +755,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("rules", help="list active rules")
     p.add_argument("path")
     p.set_defaults(func=cmd_rules)
+
+    p = sub.add_parser("repair", help="fix non-conforming scopes and keys")
+    p.add_argument("path")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_repair)
 
     p = sub.add_parser("extract", help="find candidate memories in text or a transcript")
     p.add_argument("path")

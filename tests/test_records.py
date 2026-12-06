@@ -117,6 +117,23 @@ class TestValidation(unittest.TestCase):
             make(created_at="6 December 2026").validate()
 
 
+class TestIdentifiers(unittest.TestCase):
+    def test_agent_style_id_with_underscore_is_valid(self):
+        """INSTALL.md told agents to build ids like mem_probe_906a29a6."""
+        make(id="mem_probe_906a29a6").validate()
+
+    def test_prefixed_id_is_valid(self):
+        make(id="mem_2174A80229").validate()
+
+    def test_id_needs_a_type_prefix(self):
+        with self.assertRaises(ValidationError):
+            make(id="906a29a6").validate()
+
+    def test_id_with_spaces_rejected(self):
+        with self.assertRaises(ValidationError):
+            make(id="mem probe 1").validate()
+
+
 class TestHashing(unittest.TestCase):
     def test_hash_is_deterministic(self):
         a = compute_hash("global:communication:verbosity", "text")

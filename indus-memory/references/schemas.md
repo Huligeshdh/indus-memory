@@ -49,9 +49,9 @@ Everything else is derived.
 | `id` | yes | `mem_` + 10 chars, unique. Never reuse. |
 | `schema_version` | yes | `1` |
 | `category` | yes | `personal` · `episodic` · `project` · `rule` · `decision` |
-| `scope` | yes | `global` or `project:<slug>` |
+| `scope` | yes | **Only** `global` or `project:<slug>`. A category is not a scope. |
 | `content` | yes | One self-contained sentence. Must make sense with no conversation around it. |
-| `normalized_key` | yes | `<scope>:<topic>:<aspect>`, lowercase, hyphenated. This is what dedupe and contradiction key on. |
+| `normalized_key` | yes | `<scope>:<topic>:<aspect>` — the first segment repeats `scope` exactly. Lowercase, hyphens, no underscores. This is what dedupe and contradiction key on, so a wrong key means the same fact stored twice. |
 | `source.quote` | yes | **Verbatim** user words. If there is no quote, do not save the record. |
 | `confidence` | yes | 0.0–1.0. `inferred` is capped at 0.6. |
 | `provenance` | yes | `stated` · `confirmed` · `inferred` |

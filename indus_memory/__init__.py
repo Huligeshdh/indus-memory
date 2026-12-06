@@ -24,7 +24,7 @@ from .records import (
 )
 from .store import ConflictError, NotFoundError, Store, StoreError
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "Store",

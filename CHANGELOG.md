@@ -3,6 +3,42 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.1] — 2026-12-06
+
+Fixes found by running a real install inside Indus and validating its output with this
+tool. The install succeeded, but three defects in the deliverable surfaced.
+
+### Fixed
+
+1. **`scope` was never validated**, so an agent could write `"scope": "personal"` — a
+   category, not a scope. Every one of the four records in the live install had this
+   confusion, producing keys like `personal:security:x`. `validate()` now rejects any
+   scope that is not `global` or `project:<slug>`.
+2. **Record ids with underscores were rejected.** `INSTALL.md` step 8 told the agent to
+   build `mem_probe_<nonce>`, which the id pattern refused — so the install's own probe
+   record was invalid by construction. The id body now allows underscores, and
+   `INSTALL.md` no longer embeds the nonce in the id.
+3. **One bad record aborted the whole repair run.** `repair_keys` now skips an
+   unfixable record, reports why, and continues.
+
+### Added
+
+- `Store.repair_keys()` and `indus-memory repair <path> [--dry-run]` — rewrites
+  non-conforming scopes and keys in place, auditing each change. Verified against the
+  live install: 4 records repaired, integrity ok.
+- `SKILL.md` §4.6 "The two fields people get wrong" — a right/wrong table for `scope`
+  and `normalized_key`, because prose alone was not enough.
+- `INSTALL.md` step 7 now shows the two required key forms explicitly.
+- 10 new tests (213 → 223).
+
+### Changed
+
+- Version drift corrected: `SKILL.md` and `INSTALL.md` still said v0.1.0 Phase 1 while
+  the package was 1.0.0, so a live install reported the wrong version. Both now read
+  1.0.1, and `templates/MANIFEST.json` matches.
+
+---
+
 ## [1.0.0] — 2026-12-06
 
 All seven phases complete. 213 tests passing.

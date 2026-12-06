@@ -260,3 +260,58 @@ class TestAudit(StoreTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestScopeAndKeyRepair(StoreTestCase):
+    """A real Indus install wrote category-prefixed keys; these guard the fix."""
+
+    def _raw_record(self, scope, key):
+        rec = record(content="Wants installs run non-destructively.",
+                     normalized_key=key, scope=scope)
+        rec.ensure_hash()
+        return rec
+
+    def test_scope_must_be_global_or_project(self):
+        for bad in ("personal", "episodic", "billing-api", "project:"):
+            with self.subTest(scope=bad), self.assertRaises(ValidationError):
+                self._raw_record(bad, "global:a:b").validate()
+
+    def test_project_scope_accepted(self):
+        self._raw_record("project:billing-api", "project:billing-api:a:b").validate()
+
+    def test_repair_fixes_category_prefix(self):
+        rec = self._raw_record("global", "personal:security:no_credentials")
+        self.store._append_version(rec)
+        changes = self.store.repair_keys()
+        self.assertEqual(len(changes), 1)
+        fixed = self.store.get(rec.id)
+        self.assertEqual(fixed.normalized_key, "global:security:no-credentials")
+        self.assertEqual(self.store.validate_store(), [])
+
+    def test_repair_fixes_bad_scope(self):
+        rec = self._raw_record("personal", "personal:security:x")
+        self.store._append_version(rec)
+        self.store.repair_keys()
+        fixed = self.store.get(rec.id)
+        self.assertEqual(fixed.scope, "global")
+        self.assertTrue(fixed.normalized_key.startswith("global:"))
+
+    def test_repair_leaves_valid_keys_alone(self):
+        saved = self.store.add(record())
+        before = saved.normalized_key
+        self.assertEqual(self.store.repair_keys(), [])
+        self.assertEqual(self.store.get(saved.id).normalized_key, before)
+
+    def test_repair_dry_run_writes_nothing(self):
+        rec = self._raw_record("global", "personal:security:x")
+        self.store._append_version(rec)
+        changes = self.store.repair_keys(dry_run=True)
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(self.store.get(rec.id).normalized_key, "personal:security:x")
+
+    def test_repair_is_audited(self):
+        rec = self._raw_record("global", "personal:security:x")
+        self.store._append_version(rec)
+        self.store.repair_keys()
+        actions = [e["action"] for e in self.store.audit_log()]
+        self.assertIn("memory.repaired", actions)

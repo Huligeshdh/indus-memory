@@ -12,8 +12,8 @@ description: >-
 license: MIT
 metadata:
   author: Indus Memory
-  version: "0.1.0"
-  phase: "1 (native Indus, no runtime engine)"
+  version: "1.0.1"
+  phase: "all phases (engine runs outside Indus)"
 ---
 
 # Indus Memory — memory protocol
@@ -161,11 +161,29 @@ convenience.
 Every memory is one JSON object on one line. The full schema is in
 `references/schemas.md`; the non-negotiables are:
 
-`id`, `category`, `scope`, `content`, `source` (with the verbatim quote),
-`created_at`, `confidence`, `provenance`, `validity.status`, `sensitivity`.
+`id`, `category`, `scope`, `content`, `normalized_key`, `source` (with the verbatim
+quote), `created_at`, `confidence`, `provenance`, `validity.status`, `sensitivity`.
 
 If you cannot fill `source.quote`, you do not have a memory — you have a guess.
 Do not save it.
+
+### 4.6 The two fields people get wrong
+
+`scope` is **only ever** `global` or `project:<slug>`. The category is not a scope.
+
+`normalized_key` is `<scope>:<topic>:<aspect>` — and the first segment must repeat
+the scope exactly.
+
+| ❌ Wrong | ✅ Right | Why |
+|---|---|---|
+| `personal:security:no_credentials` | `global:security:no-credentials` | `personal` is a category, not a scope |
+| `episodic:probe:906a29a6` | `global:probe:install` | same |
+| `project:indus-memory:install` | `project:indus-memory:install:status` | a project key needs topic **and** aspect |
+| `global:Communication:Verbosity` | `global:communication:verbosity` | lowercase only |
+
+Only `[a-z0-9-]` inside segments, no underscores. A store whose keys do not conform
+cannot dedupe or detect contradictions, because two records about the same thing end
+up under two different keys. `indus-memory repair <path>` fixes an existing store.
 
 ## 5. Correction → rule proposal (the learning loop)
 

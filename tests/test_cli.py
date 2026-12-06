@@ -1,6 +1,7 @@
 """End-to-end CLI tests. These exercise the real command surface."""
 
 import contextlib
+import json
 import io
 import shutil
 import tempfile
@@ -252,3 +253,47 @@ class NewCommandsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepairCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-repair-"))
+        self.store = str(self.tmp / "store")
+        run(["init", self.store])
+        # Simulate an agent that wrote JSONL by hand with a category as the scope.
+        shard = Path(self.store) / "memories" / "personal.jsonl"
+        shard.write_text(json.dumps({
+            "id": "mem_HANDWRITTEN1", "schema_version": 1, "category": "personal",
+            "scope": "global", "content": "Wants non-destructive installs.",
+            "normalized_key": "personal:workstyle:non_destructive",
+            "source": {"conversation_id": "c", "message_refs": [], "channel": "chat",
+                       "captured_at": "2026-12-06T10:00:00Z", "quote": "create new only"},
+            "created_at": "2026-12-06T10:00:00Z", "updated_at": "2026-12-06T10:00:00Z",
+            "last_accessed_at": None, "last_seen_at": None, "access_count": 0,
+            "mention_count": 1, "confidence": 0.9, "provenance": "stated",
+            "validity": {"status": "active", "valid_from": "2026-12-06T10:00:00Z",
+                         "valid_until": None, "superseded_by": None},
+            "sensitivity": "private", "language": "en", "tags": [],
+            "hash": "sha256:0", "approval": {"required": False, "proposal_id": None,
+                                             "approved_by": None, "approved_at": None},
+        }) + "\n", encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_repair_dry_run(self):
+        code, out = run(["repair", self.store, "--dry-run"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("would be repaired", out)
+
+    def test_repair_fixes_and_validates(self):
+        code, out = run(["repair", self.store])
+        self.assertEqual(code, 0, out)
+        self.assertIn("global:workstyle:non-destructive", out)
+        self.assertIn("integrity: ok", out)
+
+    def test_repair_nothing_to_do(self):
+        run(["repair", self.store])
+        code, out = run(["repair", self.store])
+        self.assertEqual(code, 0)
+        self.assertIn("Nothing to repair", out)

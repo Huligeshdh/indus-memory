@@ -20,7 +20,7 @@ Read, in this order:
 3. `docs/CAPABILITY-FALLBACKS.md` — what to do when something is unavailable
 4. `docs/MEMORY-SCHEMA.md` — the record format
 
-Report: *"Read 4 files. Installing Indus Memory v0.1.0, Phase 1 (native, no runtime engine)."*
+Report: *"Read 4 files. Installing Indus Memory v1.0.1."*
 
 If you cannot read these files, stop. The connector is not working and nothing
 below will work either.
@@ -172,6 +172,19 @@ question: *"What should I remember about how you like to work?"*
 
 Do not invent a preference to fill the space.
 
+**Every record must satisfy these two rules, or the store cannot dedupe:**
+
+- `scope` is `global` or `project:<slug>` — never a category
+- `normalized_key` is `<scope>:<topic>:<aspect>`, lowercase, hyphens, no underscores
+
+```
+{"scope": "global",              "normalized_key": "global:security:no-credentials"}
+{"scope": "project:billing-api", "normalized_key": "project:billing-api:database:choice"}
+```
+
+A record with `"scope": "global"` and `"normalized_key": "personal:security:x"` is
+invalid. If you already wrote records that way, run `indus-memory repair <path>`.
+
 ---
 
 ## Step 8 — Persistence self-test (the only proof that counts)
@@ -181,8 +194,11 @@ This test is the install's acceptance criterion. Run all four parts.
 1. Generate a random nonce, e.g. `9f4c1ab7`. Do not reuse a nonce.
 2. Write a probe record:
 
+   The id must match `^[a-z]+_[A-Za-z0-9][A-Za-z0-9_]{5,40}$`. Put the nonce in the
+   content, not in the id.
+
    ```json
-   {"id":"mem_probe_<nonce>","category":"episodic","scope":"global",
+   {"id":"mem_PROBE0001","category":"episodic","scope":"global",
     "content":"Install probe <nonce> at <UTC timestamp>",
     "source":{"conversation_id":"install-<date>","message_refs":[],"channel":"install",
               "captured_at":"<UTC>","quote":"install self-test"},
@@ -222,7 +238,7 @@ Print, in this shape:
 
 ```
 INDUS MEMORY — INSTALL REPORT
-Version: 0.1.0 (Phase 1, native — no runtime engine)
+Version: 1.0.1
 Mode: write | packet | local
 L0 layer: kb | kb-read | paste
 Store: https://github.com/<user>/indus-memory-store  (private)

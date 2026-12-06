@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 from .records import (
+    _KEY_RE,
     VALIDITY_STATUSES,
     MemoryRecord,
     RuleProposal,
@@ -125,7 +127,7 @@ class Store:
 
         manifest = {
             "schema_version": 1,
-            "install_version": "1.0.0",
+            "install_version": "1.0.1",
             "mode": mode,
             "l0": l0,
             "created_at": utcnow(),
@@ -430,6 +432,78 @@ class Store:
         record.mention_count += times
         record.last_seen_at = utcnow()
         return self.update(record_id, mention_count=record.mention_count)
+
+    def repair_keys(self, dry_run: bool = False) -> List[Dict[str, Any]]:
+        """Rewrite ``scope`` and ``normalized_key`` values that do not conform.
+
+        An agent writing JSONL by hand can conflate the category with the scope and
+        produce ``personal:security:x`` instead of ``global:security:x``. The record
+        is otherwise sound, so it is repaired rather than rejected — but the fact of
+        the repair goes in the audit log.
+        """
+        changes: List[Dict[str, Any]] = []
+
+        def clean(part: str, fallback: str) -> str:
+            value = re.sub(r"[^a-z0-9-]+", "-", (part or "").lower()).strip("-")
+            return value or fallback
+
+        for record in self.all_records(include_inactive=True):
+            scope = record.scope
+            new_scope = scope
+            if not (scope == "global" or re.match(r"^project:[a-z0-9][a-z0-9-]*$", scope)):
+                # A category used as a scope means global.
+                new_scope = "global"
+
+            key = record.normalized_key
+            new_key = key
+            if not _KEY_RE.match(key) or new_scope != scope:
+                parts = [p for p in key.split(":") if p]
+                # Drop a leading scope-like prefix so "project:x:install" becomes
+                # "install", not a doubled "project:x:project:x:install".
+                prefix = new_scope.split(":")
+                if parts[:len(prefix)] == prefix:
+                    parts = parts[len(prefix):]
+                if len(parts) >= 2:
+                    topic, aspect = parts[-2], parts[-1]
+                elif parts:
+                    topic, aspect = parts[0], "note"
+                else:
+                    topic, aspect = "general", "note"
+                new_key = f"{new_scope}:{clean(topic, 'general')}:{clean(aspect, 'note')}"
+
+            if new_scope == scope and new_key == key:
+                continue
+
+            changes.append({
+                "id": record.id,
+                "old_scope": scope,
+                "new_scope": new_scope,
+                "old_key": key,
+                "new_key": new_key,
+                "ok": True,
+                "error": None,
+            })
+            if dry_run:
+                continue
+
+            try:
+                record.scope = new_scope
+                record.normalized_key = new_key
+                record.updated_at = utcnow()
+                record.ensure_hash()
+                record.validate()
+            except ValidationError as exc:
+                # One unfixable record must not abandon the whole repair run.
+                changes[-1]["ok"] = False
+                changes[-1]["error"] = str(exc)
+                continue
+
+            changes[-1]["ok"] = True
+            self._append_version(record)
+            self._audit("memory.repaired", record.id,
+                        note=f"{scope}/{key} -> {new_scope}/{new_key}")
+
+        return changes
 
     # -- proposals -------------------------------------------------------
 
