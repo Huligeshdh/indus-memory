@@ -122,16 +122,44 @@ class Project:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Project":
+        """Read a project file, tolerating the shapes an agent may write by hand.
+
+        Observed in a live install: ``key_decisions`` for ``decisions``,
+        ``last_touched`` for ``updated_at``, and ``stack`` as a list rather than a
+        dict. Reading these is better than silently showing an empty project.
+        """
+        stack = data.get("stack")
+        if isinstance(stack, list):
+            stack = {"languages": [str(item) for item in stack]}
+        elif not isinstance(stack, dict):
+            stack = {}
+
+        decisions = data.get("decisions") or data.get("key_decisions") or []
+        if not isinstance(decisions, list):
+            decisions = []
+        # Normalise each decision's date field so readers only handle one name.
+        normalised = []
+        for entry in decisions:
+            if not isinstance(entry, dict):
+                continue
+            normalised.append({
+                "at": entry.get("at") or entry.get("date") or "",
+                "decision": entry.get("decision", ""),
+                "reason": entry.get("reason", ""),
+                "rejected": entry.get("rejected") or "",
+                "adr": entry.get("adr", ""),
+            })
+
         return cls(
             slug=data.get("slug", ""),
             name=data.get("name", ""),
             description=data.get("description", ""),
-            status=data.get("status", "active"),
+            status=str(data.get("status", "active")),
             created_at=data.get("created_at") or utcnow(),
-            updated_at=data.get("updated_at") or utcnow(),
-            stack=dict(data.get("stack") or {}),
-            decisions=list(data.get("decisions") or []),
-            open_issues=list(data.get("open_issues") or []),
+            updated_at=data.get("updated_at") or data.get("last_touched") or utcnow(),
+            stack=stack,
+            decisions=normalised,
+            open_issues=[str(i) for i in (data.get("open_issues") or [])],
             progress_log=list(data.get("progress_log") or []),
         )
 

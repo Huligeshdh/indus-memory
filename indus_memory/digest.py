@@ -41,6 +41,37 @@ def _line(record: MemoryRecord, limit: int = 180) -> str:
     return f"- {content}"
 
 
+def _norm_project(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalise a project file written by hand or by an agent.
+
+    A live Indus install wrote ``status`` as a sentence, ``key_decisions`` instead of
+    ``decisions``, ``last_touched`` instead of ``updated_at``, and ``stack`` as a
+    list. Rejecting that shape silently dropped the project from the digest, which is
+    worse than reading it loosely.
+    """
+    stack = data.get("stack") or []
+    if isinstance(stack, dict):
+        stack_list = list(stack.get("languages") or [])
+    elif isinstance(stack, list):
+        stack_list = [str(item) for item in stack]
+    else:
+        stack_list = []
+
+    decisions = data.get("decisions") or data.get("key_decisions") or []
+    if not isinstance(decisions, list):
+        decisions = []
+
+    return {
+        "slug": str(data.get("slug") or "").strip() or "unnamed",
+        "description": str(data.get("description") or "").strip(),
+        "status": str(data.get("status") or "active").strip(),
+        "stack": stack_list,
+        "decisions": decisions,
+        "open_issues": [str(i) for i in (data.get("open_issues") or [])],
+        "updated_at": str(data.get("updated_at") or data.get("last_touched") or ""),
+    }
+
+
 def _project_blocks(store) -> List[Dict[str, Any]]:
     blocks = []
     project_dir = store.root / "projects"
@@ -51,10 +82,14 @@ def _project_blocks(store) -> List[Dict[str, Any]]:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
-        if data.get("status", "active") != "active":
+        project = _norm_project(data)
+        # Only a project explicitly marked closed or archived is skipped. Anything
+        # else — including a free-text status — counts as active.
+        status = project["status"].lower()
+        if status.startswith("closed") or status.startswith("archived"):
             continue
-        blocks.append(data)
-    blocks.sort(key=lambda d: d.get("updated_at", ""), reverse=True)
+        blocks.append(project)
+    blocks.sort(key=lambda d: d["updated_at"], reverse=True)
     return blocks
 
 
@@ -113,22 +148,23 @@ def build_digest(store, max_tokens: int = MAX_TOKENS) -> str:
     out.append("\n## Active projects\n")
     if projects:
         for project in projects[:5]:
-            slug = project.get("slug", "unknown")
-            out.append(f"### {slug} — {project.get('description', '')}".rstrip(" —"))
-            stack = project.get("stack") or {}
-            if isinstance(stack, dict) and stack.get("languages"):
-                out.append(f"- **Stack:** {', '.join(stack['languages'])}")
-            decisions = project.get("decisions") or []
-            for decision in decisions[-3:]:
+            out.append(f"### {project['slug']} — {project['description']}".rstrip(" —"))
+            if project["status"].lower() not in {"active", ""}:
+                out.append(f"- **Status:** {project['status']}")
+            if project["stack"]:
+                out.append(f"- **Stack:** {', '.join(project['stack'])}")
+            for decision in project["decisions"][-3:]:
+                when = decision.get("at") or decision.get("date") or ""
                 rejected = decision.get("rejected")
-                line = f"- **Decision:** {decision.get('decision')} ({decision.get('at', '')})"
+                line = f"- **Decision:** {decision.get('decision', '')}"
+                if when:
+                    line += f" ({when})"
                 if rejected:
                     line += f" — rejected: {rejected}"
                 out.append(line)
-            issues = project.get("open_issues") or []
-            if issues:
-                out.append(f"- **Open issues:** {len(issues)}")
-            if project.get("updated_at"):
+            if project["open_issues"]:
+                out.append(f"- **Open issues:** {len(project['open_issues'])}")
+            if project["updated_at"]:
                 out.append(f"- **Last touched:** {project['updated_at'][:10]}")
     else:
         # No project.json yet, but project-scoped memories may still exist. Listing
@@ -168,7 +204,7 @@ def build_digest(store, max_tokens: int = MAX_TOKENS) -> str:
     # -- open questions ---------------------------------------------------
     questions: List[str] = []
     for project in projects:
-        questions.extend(project.get("open_issues") or [])
+        questions.extend(project["open_issues"])
     out.append("\n## Open questions\n")
     if questions:
         for question in questions[:6]:

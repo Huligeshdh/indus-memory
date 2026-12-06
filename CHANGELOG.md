@@ -3,6 +3,38 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.2] — 2026-12-06
+
+Found by pasting the digest into a live Indus chat and asking what it knew.
+
+### Fixed
+
+**The digest silently dropped projects written by an agent.** `_project_blocks()`
+skipped any `project.json` whose `status` was not exactly `"active"`. The live install
+wrote `"status": "local mode — digest only, persistence manual"` — a description, not
+an enum — so the whole project vanished from the digest and the reader was told
+"no project file yet" while the file sat there.
+
+Three field-name mismatches came with it: `key_decisions` for `decisions`,
+`last_touched` for `updated_at`, and `stack` as a list instead of a dict.
+
+Now tolerated, in both the digest and `project-show`:
+
+| Written | Accepted as |
+|---|---|
+| `status: "local mode — ..."` | Free text. Only `closed*` / `archived*` are skipped. |
+| `key_decisions` | `decisions`, with `date` normalised to `at` |
+| `last_touched` | `updated_at` |
+| `stack: ["a","b"]` | `stack.languages` |
+
+Effect on the live store: the digest went from 166 to 292 tokens and gained the
+project's status, stack, key decision, and all four open issues — the content that
+makes a project block worth having.
+
+- 6 new tests (227 → 233).
+
+---
+
 ## [1.0.1] — 2026-12-06
 
 Fixes found by running a real install inside Indus and validating its output with this

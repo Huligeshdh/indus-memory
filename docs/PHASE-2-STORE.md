@@ -4,7 +4,7 @@ A dependency-free Python store for Indus Memory. Standard library only; runs on
 Python 3.9+.
 
 ```bash
-python -m unittest discover -s tests     # 227 tests, all passing
+python -m unittest discover -s tests     # 233 tests, all passing
 ```
 
 Every command below was run against a real store before being written into this

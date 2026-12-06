@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indus-memory"
-version = "1.0.1"
+version = "1.0.2"
 description = "Persistent, auditable memory for Sarvam Indus — local-first store with a skill protocol"
 readme = "README.md"
 requires-python = ">=3.9"

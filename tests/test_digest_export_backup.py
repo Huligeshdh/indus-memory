@@ -173,3 +173,61 @@ class TestBackupRestore(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHandWrittenProjectFiles(BaseTestBase := Base):
+    """A live Indus install wrote a project file with different field names."""
+
+    def _write_agent_project(self):
+        import json
+        path = self.store.root / "projects" / "indus-memory"
+        path.mkdir(parents=True, exist_ok=True)
+        (path / "project.json").write_text(json.dumps({
+            "slug": "indus-memory",
+            "description": "Persistent memory install",
+            "stack": ["markdown", "jsonl", "git"],          # list, not dict
+            "status": "local mode — digest only",           # a sentence, not "active"
+            "key_decisions": [                              # not "decisions"
+                {"decision": "install from repo", "date": "2026-12-06", "rejected": None}
+            ],
+            "open_issues": ["store repo not created"],
+            "last_touched": "2026-12-06",                   # not "updated_at"
+        }), encoding="utf-8")
+
+    def test_project_appears_in_digest(self):
+        self._write_agent_project()
+        text = build_digest(self.store)
+        self.assertIn("### indus-memory", text)
+        self.assertIn("Persistent memory install", text)
+        self.assertNotIn("no project file yet", text)
+
+    def test_stack_and_decisions_render(self):
+        self._write_agent_project()
+        text = build_digest(self.store)
+        self.assertIn("markdown, jsonl, git", text)
+        self.assertIn("install from repo", text)
+        self.assertIn("2026-12-06", text)
+
+    def test_open_issues_become_open_questions(self):
+        self._write_agent_project()
+        self.assertIn("store repo not created", build_digest(self.store))
+
+    def test_free_text_status_is_not_treated_as_closed(self):
+        self._write_agent_project()
+        self.assertIn("local mode", build_digest(self.store))
+
+    def test_closed_project_is_skipped(self):
+        import json
+        path = self.store.root / "projects" / "old"
+        path.mkdir(parents=True, exist_ok=True)
+        (path / "project.json").write_text(
+            json.dumps({"slug": "old", "status": "closed"}), encoding="utf-8")
+        self.assertNotIn("### old", build_digest(self.store))
+
+    def test_project_show_reads_agent_file(self):
+        from indus_memory import projects
+        self._write_agent_project()
+        project = projects.load(self.store, "indus-memory")
+        self.assertEqual(project.stack["languages"], ["markdown", "jsonl", "git"])
+        self.assertEqual(project.decisions[0]["decision"], "install from repo")
+        self.assertEqual(project.open_issues, ["store repo not created"])
