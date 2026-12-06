@@ -380,3 +380,40 @@ class PromoteCommandTest(unittest.TestCase):
     def test_promote_unknown_record(self):
         code, out = run(["promote", self.store, "mem_NOPE"])
         self.assertEqual(code, 1)
+
+
+class AgentPromptTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-agent-"))
+        self.store = str(self.tmp / "store")
+        run(["init", self.store])
+        run(["add", self.store, "--category", "personal",
+             "--key", "global:security:no-credentials",
+             "--content", "Never wants to be asked for passwords.",
+             "--quote", "Do not ask me for passwords at any point."])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_prompt_contains_rules_and_closing(self):
+        _, listing = run(["list", self.store])
+        record_id = "mem_" + listing.split("mem_")[1].split()[0]
+        _, out = run(["promote", self.store, record_id, "--trigger", "on every task"])
+        proposal_id = out.split("prop_")[1].split()[0]
+        run(["approve", self.store, "prop_" + proposal_id, "--yes"])
+
+        code, out = run(["agent-prompt", self.store])
+        self.assertEqual(code, 0, out)
+        self.assertIn("# Memory Keeper", out)
+        self.assertIn("Do not ask me for passwords", out)
+        self.assertIn("Do not guess", out)
+
+    def test_prompt_with_no_rules_says_so(self):
+        code, out = run(["agent-prompt", self.store])
+        self.assertEqual(code, 0)
+        self.assertIn("No standing rules have been approved yet", out)
+
+    def test_save_writes_agent_file(self):
+        code, out = run(["agent-prompt", self.store, "--save"])
+        self.assertEqual(code, 0, out)
+        self.assertTrue((Path(self.store) / "digest" / "AGENT.md").exists())

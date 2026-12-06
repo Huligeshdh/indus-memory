@@ -19,6 +19,7 @@ from typing import List, Optional
 from . import __version__
 from . import benchmark as bench_mod
 from . import consolidate as consolidate_mod
+from . import agent as agent_mod
 from . import learning, projects, sync
 from . import validate as validate_mod
 from .digest import build_boot_block, write_digest
@@ -637,6 +638,16 @@ def cmd_sync_clone(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_agent_prompt(args: argparse.Namespace) -> int:
+    store = Store.open(args.path)
+    prompt = agent_mod.build_agent_prompt(store, agent_name=args.name)
+    if args.save:
+        path = agent_mod.write_agent_prompt(store, agent_name=args.name)
+        print(f"Written to {path}\n", file=sys.stderr)
+    print(prompt)
+    return 0
+
+
 def cmd_bench(args: argparse.Namespace) -> int:
     dataset = bench_mod.load_dataset()
     report = bench_mod.evaluate(dataset, k=args.k)
@@ -906,6 +917,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("remote")
     p.add_argument("path")
     p.set_defaults(func=cmd_sync_clone)
+
+    p = sub.add_parser("agent-prompt", help="print the Indus agent instructions")
+    p.add_argument("path")
+    p.add_argument("--name", default="Memory Keeper")
+    p.add_argument("--save", action="store_true", help="also write digest/AGENT.md")
+    p.set_defaults(func=cmd_agent_prompt)
 
     p = sub.add_parser("bench", help="run the retrieval benchmark")
     p.add_argument("--k", type=int, default=5)

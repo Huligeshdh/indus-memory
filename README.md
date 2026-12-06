@@ -3,10 +3,15 @@
 Persistent memory for [Indus](https://indus.sarvam.ai) — so Indus remembers your
 projects, your preferences and your corrections across separate conversations.
 
-**Status: 1.0.6 — all seven phases built.** 260 tests passing, retrieval benchmarked.
+**Status: 1.1.0 — all seven phases built.** 263 tests passing, retrieval benchmarked.
 Extraction, project memory, approval-gated learning, git sync and an install validator
 all work on a local store. Encryption is the one thing not built, and the install says
 so rather than implying otherwise.
+
+**Verified end to end on a live Indus account:** an agent with a Knowledge Base
+recalled approved standing rules with citations, unprompted. See
+[`docs/INDUS-SETUP.md`](docs/INDUS-SETUP.md) — read it before `INSTALL.md`, because the
+path that works is not the one the install flow assumes.
 
 ---
 
@@ -27,6 +32,29 @@ honest about the platform it runs on:
 The honest one-liner: **memory starts when you install it, and saves what you tell it
 to save.** If you expect retroactive memory of last month's chats, this is not that,
 and no Indus project can be.
+
+---
+
+## What actually works on Indus
+
+Tested on a real Cowork account, not assumed:
+
+| Capability | The chat agent | You, in the UI |
+|---|---|---|
+| Read a public repo | ✅ | — |
+| Write to a repo | ❌ no connector | after OAuth |
+| Create a Skill | ❌ no tool | ✅ **Skills** in the sidebar |
+| Create a Knowledge Base | ❌ no tool | ✅ **Knowledge base** in the sidebar |
+| Read past conversations | ❌ none exists | — |
+
+The sidebar offers Skills, Agents and Knowledge Bases even when the chat agent has no
+tool to create them. So an agent-driven install reports "not supported" and falls back
+to paste mode — while the features sit there, usable by hand.
+
+**Plain Chat never reads a Knowledge Base. An agent does.** That distinction is the
+whole difference between "it remembers" and "it starts blank every time".
+
+→ Full walkthrough: [`docs/INDUS-SETUP.md`](docs/INDUS-SETUP.md)
 
 ---
 
@@ -169,7 +197,7 @@ commands are the guaranteed path.
 Phase 2 adds a dependency-free local store. No network, no services, Python 3.9+.
 
 ```bash
-python -m unittest discover -s tests        # 260 tests
+python -m unittest discover -s tests        # 263 tests
 python -m indus_memory.benchmark            # recall@5 1.000, MRR 0.913
 
 python -m indus_memory init ~/.indus-memory
@@ -197,7 +225,7 @@ INSTALL_PROMPT.md          copy-paste install prompt
 INSTALL.md                 agent-executable install, 9 steps, with preflight
 indus-memory/              the skill bundle: SKILL.md + references/
 indus_memory/              the engine (see the module map below)
-tests/                     260 tests, stdlib unittest, no dependencies
+tests/                     263 tests, stdlib unittest, no dependencies
 bench/golden.json          retrieval benchmark dataset
 pyproject.toml             packaging; provides the `indus-memory` command
 docs/COMPATIBILITY.md      what Indus supports and what it doesn't
@@ -209,6 +237,7 @@ docs/PHASE-4-PROJECTS.md   project memory and multilingual records
 docs/PHASE-5-LEARNING.md   corrections, proposals, the approval gate
 docs/PHASE-6-SYNC.md       git sync, union conflicts, pre-push secret scan
 docs/PHASE-7-VALIDATION.md what was tested, and what remains unverified
+docs/INDUS-SETUP.md       the setup that works on Indus, step by step
 docs/CAPABILITY-FALLBACKS.md  what happens when a capability is missing
 docs/SECURITY-AND-PRIVACY.md  the plain-language privacy story
 docs/ADR.md                nine architecture decision records
@@ -235,7 +264,8 @@ examples/                  three worked conversations
 | `sync.py` | Git push/pull, union conflicts, pre-push secret scan |
 | `benchmark.py` | recall@k, precision@k, MRR, negative accuracy |
 | `validate.py` | Install validation with an honest final warning |
-| `cli.py` | 41 commands |
+| `agent.py` | Renders agent instructions from the current approved rules |
+| `cli.py` | 42 commands |
 
 ---
 
@@ -278,7 +308,7 @@ until history is rewritten, which is stated plainly rather than glossed over.
 | 4 — Project and personal memory, multilingual | ✅ complete |
 | 5 — Learning with approval and recurrence tracking | ✅ complete |
 | 6 — GitHub sync: push, pull, conflict, restore, secret scan | ✅ complete |
-| 7 — Automated tests, benchmark results, install validation | ✅ complete — 260 tests |
+| 7 — Automated tests, benchmark results, install validation | ✅ complete — 263 tests |
 | 8 — Encryption at rest | ⬜ not built; the install says so |
 
 Phase 1 was deliberately native-only. An engine cannot run inside Indus, so shipping

@@ -127,7 +127,7 @@ class Store:
 
         manifest = {
             "schema_version": 1,
-            "install_version": "1.0.6",
+            "install_version": "1.1.0",
             "mode": mode,
             "l0": l0,
             "created_at": utcnow(),

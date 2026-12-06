@@ -3,6 +3,37 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.1.0] — 2026-12-06
+
+Written after the system worked end to end on a live Indus account. The code was fine;
+the documentation was describing a path that does not exist.
+
+### The correction
+
+`INSTALL.md` and the README implied that uploading the digest to a Knowledge Base would
+make every chat remember. It does not. **Plain Chat never reads a Knowledge Base — an
+agent does.** The install agent also reported "Knowledge Base: not supported" and
+"Skill: not supported", which was true of *its tools* and false of the *product*: both
+exist in the sidebar and can be created by hand.
+
+Someone following the previous README would not have reached the working setup.
+
+### Added
+
+- `docs/INDUS-SETUP.md` — the sequence that was actually run, with the real preflight
+  results, the observed failure modes, and the answer that proves it works.
+- `indus-memory agent-prompt <path>` — renders the agent instructions from the store's
+  **current** approved rules, so a hardcoded copy cannot drift from what was approved.
+  Writes `digest/AGENT.md` with `--save`.
+- README section "What actually works on Indus" — the agent-versus-UI capability split.
+- 3 new tests (260 → 263).
+
+### Changed
+
+- README status now points to `INDUS-SETUP.md` before `INSTALL.md`.
+
+---
+
 ## [1.0.6] — 2026-12-06
 
 Found by testing a real backup — which is the only way to find it.
