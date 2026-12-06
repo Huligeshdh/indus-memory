@@ -297,3 +297,24 @@ class RepairCommandTest(unittest.TestCase):
         code, out = run(["repair", self.store])
         self.assertEqual(code, 0)
         self.assertIn("Nothing to repair", out)
+
+
+class BootCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-boot-"))
+        self.store = str(self.tmp / "store")
+        run(["init", self.store])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_boot_prints_paste_ready_block(self):
+        code, out = run(["boot", self.store])
+        self.assertEqual(code, 0, out)
+        self.assertIn("IS your memory for this session", out)
+        self.assertIn("# MEMORY", out)
+
+    def test_boot_save_writes_file(self):
+        code, out = run(["boot", self.store, "--save"])
+        self.assertEqual(code, 0, out)
+        self.assertTrue((Path(self.store) / "digest" / "BOOT.md").exists())

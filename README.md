@@ -3,7 +3,7 @@
 Persistent memory for [Indus](https://indus.sarvam.ai) — so Indus remembers your
 projects, your preferences and your corrections across separate conversations.
 
-**Status: 1.0.0 — all seven phases built.** 233 tests passing, retrieval benchmarked.
+**Status: 1.0.0 — all seven phases built.** 239 tests passing, retrieval benchmarked.
 Extraction, project memory, approval-gated learning, git sync and an install validator
 all work on a local store. Encryption is the one thing not built, and the install says
 so rather than implying otherwise.
@@ -102,7 +102,7 @@ commands are the guaranteed path.
 Phase 2 adds a dependency-free local store. No network, no services, Python 3.9+.
 
 ```bash
-python -m unittest discover -s tests        # 233 tests
+python -m unittest discover -s tests        # 239 tests
 python -m indus_memory.benchmark            # recall@5 1.000, MRR 0.913
 
 python -m indus_memory init ~/.indus-memory
@@ -110,6 +110,7 @@ python -m indus_memory extract ~/.indus-memory --file transcript.txt --save
 python -m indus_memory search ~/.indus-memory "how do I like answers"
 python -m indus_memory project-new ~/.indus-memory billing-api
 python -m indus_memory learn ~/.indus-memory --text "don't edit files during diagnosis"
+python -m indus_memory boot ~/.indus-memory         # paste-ready block
 python -m indus_memory rebuild ~/.indus-memory      # compile the digest
 python -m indus_memory validate-install ~/.indus-memory
 ```
@@ -129,7 +130,7 @@ INSTALL_PROMPT.md          copy-paste install prompt
 INSTALL.md                 agent-executable install, 9 steps, with preflight
 indus-memory/              the skill bundle: SKILL.md + references/
 indus_memory/              the engine (see the module map below)
-tests/                     233 tests, stdlib unittest, no dependencies
+tests/                     239 tests, stdlib unittest, no dependencies
 bench/golden.json          retrieval benchmark dataset
 pyproject.toml             packaging; provides the `indus-memory` command
 docs/COMPATIBILITY.md      what Indus supports and what it doesn't
@@ -167,7 +168,7 @@ examples/                  three worked conversations
 | `sync.py` | Git push/pull, union conflicts, pre-push secret scan |
 | `benchmark.py` | recall@k, precision@k, MRR, negative accuracy |
 | `validate.py` | Install validation with an honest final warning |
-| `cli.py` | 38 commands |
+| `cli.py` | 39 commands |
 
 ---
 
@@ -210,7 +211,7 @@ until history is rewritten, which is stated plainly rather than glossed over.
 | 4 — Project and personal memory, multilingual | ✅ complete |
 | 5 — Learning with approval and recurrence tracking | ✅ complete |
 | 6 — GitHub sync: push, pull, conflict, restore, secret scan | ✅ complete |
-| 7 — Automated tests, benchmark results, install validation | ✅ complete — 233 tests |
+| 7 — Automated tests, benchmark results, install validation | ✅ complete — 239 tests |
 | 8 — Encryption at rest | ⬜ not built; the install says so |
 
 Phase 1 was deliberately native-only. An engine cannot run inside Indus, so shipping

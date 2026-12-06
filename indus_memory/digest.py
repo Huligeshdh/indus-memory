@@ -237,12 +237,40 @@ def _truncate(text: str, max_tokens: int) -> str:
     )
 
 
+BOOT_PREAMBLE = """You have persistent memory from earlier sessions.
+
+The digest below IS your memory for this session. It is not a file to look for, not
+a store to search, and not something on the web — it is in this message. Read it,
+then use it as context for everything that follows.
+
+Rules:
+- Do not repeat it back. Do not summarise it. Just apply it.
+- Do not search files or the web for "indus-memory" or "memory store" — nothing else
+  exists yet.
+- If I ask about something that is not in the digest, say so plainly. Do not guess,
+  and do not substitute an unrelated project with a similar name.
+"""
+
+BOOT_FOOTER = """
+---
+End of memory digest. Confirm with one short line, then wait for my question."""
+
+
+def build_boot_block(store, max_tokens: int = MAX_TOKENS) -> str:
+    """The exact text a user pastes to carry memory into a new Indus chat."""
+    return BOOT_PREAMBLE + "\n" + build_digest(store, max_tokens=max_tokens) + BOOT_FOOTER
+
+
 def write_digest(store, max_tokens: int = MAX_TOKENS) -> Path:
     """Write the digest and record the build time in the manifest."""
     text = build_digest(store, max_tokens=max_tokens)
     path = store.root / "digest" / "MEMORY.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+    (store.root / "digest" / "BOOT.md").write_text(
+        build_boot_block(store, max_tokens=max_tokens), encoding="utf-8"
+    )
 
     manifest = dict(store.manifest)
     manifest["last_digest_build"] = utcnow()

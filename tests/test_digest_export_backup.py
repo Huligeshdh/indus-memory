@@ -231,3 +231,35 @@ class TestHandWrittenProjectFiles(BaseTestBase := Base):
         self.assertEqual(project.stack["languages"], ["markdown", "jsonl", "git"])
         self.assertEqual(project.decisions[0]["decision"], "install from repo")
         self.assertEqual(project.open_issues, ["store repo not created"])
+
+
+class TestBootBlock(Base):
+    """The paste-ready block is the whole interface in `paste` mode."""
+
+    def test_contains_preamble_digest_and_footer(self):
+        from indus_memory.digest import build_boot_block
+        self.store.add(record())
+        block = build_boot_block(self.store)
+        self.assertIn("IS your memory for this session", block)
+        self.assertIn("# MEMORY", block)
+        self.assertIn("End of memory digest", block)
+        self.assertIn("Prefers concise answers", block)
+
+    def test_tells_the_agent_not_to_search(self):
+        """A live session searched the web and returned an unrelated project."""
+        from indus_memory.digest import build_boot_block
+        block = build_boot_block(self.store)
+        self.assertIn("Do not search files or the web", block)
+
+    def test_rebuild_writes_boot_file(self):
+        self.store.add(record())
+        write_digest(self.store)
+        boot = self.store.root / "digest" / "BOOT.md"
+        self.assertTrue(boot.exists())
+        self.assertIn("IS your memory for this session", boot.read_text())
+
+    def test_boot_file_contains_the_probe(self):
+        from indus_memory.validate import run_probe
+        probe = run_probe(self.store)
+        boot = (self.store.root / "digest" / "BOOT.md").read_text()
+        self.assertIn(probe["nonce"], boot)

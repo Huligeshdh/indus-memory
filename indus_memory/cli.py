@@ -21,7 +21,7 @@ from . import benchmark as bench_mod
 from . import consolidate as consolidate_mod
 from . import learning, projects, sync
 from . import validate as validate_mod
-from .digest import write_digest
+from .digest import build_boot_block, write_digest
 from .extract import Extractor, Turn, parse_transcript
 from .export import export_store
 from .query import explain, search
@@ -354,6 +354,19 @@ def cmd_rules(args: argparse.Namespace) -> int:
     for rule in rules:
         print(f"{rule.id}  [{rule.scope}]  approved {rule.approval.approved_at}")
         print(f"  {rule.content}")
+    return 0
+
+
+def cmd_boot(args: argparse.Namespace) -> int:
+    """Print the paste-ready block for a new Indus chat."""
+    store = Store.open(args.path)
+    block = build_boot_block(store)
+    if args.save:
+        path = store.root / "digest" / "BOOT.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(block, encoding="utf-8")
+        print(f"Written to {path}\n", file=sys.stderr)
+    print(block)
     return 0
 
 
@@ -755,6 +768,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("rules", help="list active rules")
     p.add_argument("path")
     p.set_defaults(func=cmd_rules)
+
+    p = sub.add_parser("boot", help="print the paste-ready block for a new chat")
+    p.add_argument("path")
+    p.add_argument("--save", action="store_true", help="also write digest/BOOT.md")
+    p.set_defaults(func=cmd_boot)
 
     p = sub.add_parser("repair", help="fix non-conforming scopes and keys")
     p.add_argument("path")

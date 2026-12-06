@@ -5,7 +5,7 @@ What has actually been run, on what, and what remains unproven.
 ## Test suite
 
 ```
-Ran 233 tests in 61.973s
+Ran 239 tests in 61.973s
 
 OK
 ```
@@ -123,7 +123,7 @@ Stated plainly, because the alternative is a README that lies.
 
 ```bash
 cd indus-memory
-python -m unittest discover -s tests -v        # 233 tests
+python -m unittest discover -s tests -v        # 239 tests
 python -m indus_memory.benchmark -v            # retrieval numbers
 indus-memory init /tmp/store                   # fresh store
 indus-memory validate-install /tmp/store       # the report above

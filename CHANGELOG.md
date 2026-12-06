@@ -3,6 +3,26 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.3] — 2026-12-06
+
+Found when a second Indus session said "I don't have a memory store across sessions"
+and then searched the web, returning Tech Mahindra's "Project Indus" and "IndusAGI
+Labs" as if they might be this project. The digest had simply not been pasted.
+
+### Added
+
+- `indus-memory boot <path>` — prints the exact block to paste into a new Indus chat:
+  a preamble, the digest, and a closing line. No assembly by hand.
+- `digest/BOOT.md` — `rebuild` now writes the same block to a file, so the paste is a
+  copy from one place.
+- The preamble states three things the failure showed were needed: the digest is *in
+  this message*, do not search files or the web for it, and do not substitute an
+  unrelated project with a similar name.
+
+- 6 new tests (233 → 239).
+
+---
+
 ## [1.0.2] — 2026-12-06
 
 Found by pasting the digest into a live Indus chat and asking what it knew.
