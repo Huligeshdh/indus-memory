@@ -318,3 +318,25 @@ class BootCommandTest(unittest.TestCase):
         code, out = run(["boot", self.store, "--save"])
         self.assertEqual(code, 0, out)
         self.assertTrue((Path(self.store) / "digest" / "BOOT.md").exists())
+
+
+class ProjectUpdateCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-pu-"))
+        self.store = str(self.tmp / "store")
+        run(["init", self.store])
+        run(["project-new", self.store, "indus-memory", "--description", "old"])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_update_description(self):
+        code, out = run(["project-update", self.store, "indus-memory",
+                         "--description", "Repo at 1.0.3"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("Repo at 1.0.3", out)
+
+    def test_requires_a_field(self):
+        code, out = run(["project-update", self.store, "indus-memory"])
+        self.assertEqual(code, 1)
+        self.assertIn("at least one", out)

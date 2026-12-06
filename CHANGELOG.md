@@ -3,6 +3,26 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.0.4] — 2026-12-06
+
+Found in the digest after recording a new decision: the project heading still read
+"Indus Memory v0.1.0, Phase 1" while the decision underneath said 1.0.3. A reader
+takes the heading first, so the stale line won.
+
+### Added
+
+- `indus-memory project-update <path> <slug> --description/--name/--status` — the
+  descriptive fields were write-once at creation, with no way to correct them.
+
+### Verified
+
+- Updating a project preserves its decisions and open issues. Tested against a
+  two-decision project: both survive.
+
+- 6 new tests (239 → 245).
+
+---
+
 ## [1.0.3] — 2026-12-06
 
 Found when a second Indus session said "I don't have a memory store across sessions"

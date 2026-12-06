@@ -239,6 +239,29 @@ def ensure(store, slug: str, name: str = "", description: str = "") -> Project:
     return save(store, project)
 
 
+def update_project(
+    store,
+    slug: str,
+    description: Optional[str] = None,
+    name: Optional[str] = None,
+    status: Optional[str] = None,
+) -> Project:
+    """Change a project's descriptive fields without touching its history.
+
+    The description is what a reader sees first in the digest, so a stale one
+    contradicts the decisions underneath it.
+    """
+    project = load(store, slug)
+    if description is not None:
+        project.description = description.strip()
+    if name is not None:
+        project.name = name.strip()
+    if status is not None:
+        project.status = status.strip()
+    project.touch()
+    return save(store, project)
+
+
 def list_projects(store, include_closed: bool = False) -> List[Project]:
     """All projects, most recently touched first."""
     root = store.root / "projects"

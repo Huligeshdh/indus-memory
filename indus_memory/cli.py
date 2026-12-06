@@ -499,6 +499,22 @@ def cmd_project_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_project_update(args: argparse.Namespace) -> int:
+    store = Store.open(args.path)
+    if not any([args.description, args.name, args.status]):
+        return _err("pass at least one of --description, --name, --status")
+    project = projects.update_project(
+        store, args.slug,
+        description=args.description,
+        name=args.name,
+        status=args.status,
+    )
+    print(f"Updated {project.slug}")
+    print(f"  description: {project.description or '(none)'}")
+    print(f"  status: {project.status}")
+    return 0
+
+
 def cmd_project_decision(args: argparse.Namespace) -> int:
     store = Store.open(args.path)
     project = projects.load(store, args.slug)
@@ -809,6 +825,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("path")
     p.add_argument("slug")
     p.set_defaults(func=cmd_project_show)
+
+    p = sub.add_parser("project-update", help="change a project's description or status")
+    p.add_argument("path")
+    p.add_argument("slug")
+    p.add_argument("--description", default=None)
+    p.add_argument("--name", default=None)
+    p.add_argument("--status", default=None)
+    p.set_defaults(func=cmd_project_update)
 
     p = sub.add_parser("project-decision", help="record a decision on a project")
     p.add_argument("path")

@@ -217,3 +217,28 @@ class TestRecurrence(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProjectUpdate(Base):
+    def test_description_can_be_changed(self):
+        projects.ensure(self.store, "billing-api", description="old description")
+        projects.update_project(self.store, "billing-api", description="new description")
+        self.assertEqual(projects.load(self.store, "billing-api").description, "new description")
+
+    def test_status_can_be_changed(self):
+        projects.ensure(self.store, "billing-api")
+        projects.update_project(self.store, "billing-api", status="paused")
+        self.assertEqual(projects.load(self.store, "billing-api").status, "paused")
+
+    def test_decisions_survive_an_update(self):
+        project = projects.ensure(self.store, "billing-api")
+        project.add_decision("first")
+        project.add_decision("second")
+        projects.save(self.store, project)
+        projects.update_project(self.store, "billing-api", description="changed")
+        reloaded = projects.load(self.store, "billing-api")
+        self.assertEqual([d["decision"] for d in reloaded.decisions], ["first", "second"])
+
+    def test_update_missing_project_raises(self):
+        with self.assertRaises(ProjectError):
+            projects.update_project(self.store, "nope", description="x")
