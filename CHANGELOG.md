@@ -3,6 +3,20 @@
 All notable changes to this project. Format loosely follows Keep a Changelog.
 This project is pre-1.0; the schema is stable at version 1 but interfaces may move.
 
+## [1.1.1] — 2026-12-06
+
+### Added
+
+- `SETUP.md` — one linear document from a downloaded zip to a working Indus agent:
+  14 numbered steps, every command and click, expected output at each step, plus the
+  everyday loop and a troubleshooting table.
+
+  The information existed already, spread across `README.md`, `INSTALL.md` and
+  `docs/INDUS-SETUP.md`, and choosing between them was its own problem. Setup is a
+  sequence, so it is now written as one.
+
+---
+
 ## [1.1.0] — 2026-12-06
 
 Written after the system worked end to end on a live Indus account. The code was fine;

@@ -3,7 +3,10 @@
 Persistent memory for [Indus](https://indus.sarvam.ai) — so Indus remembers your
 projects, your preferences and your corrections across separate conversations.
 
-**Status: 1.1.0 — all seven phases built.** 263 tests passing, retrieval benchmarked.
+**→ New here? Follow [`SETUP.md`](SETUP.md).** It goes from a downloaded zip to a
+working Indus agent in 14 numbered steps, with nothing to decide along the way.
+
+**Status: 1.1.1 — all seven phases built.** 263 tests passing, retrieval benchmarked.
 Extraction, project memory, approval-gated learning, git sync and an install validator
 all work on a local store. Encryption is the one thing not built, and the install says
 so rather than implying otherwise.
@@ -221,6 +224,7 @@ so the CLI and Indus never disagree about what a memory looks like.
 ## What's in this repo
 
 ```
+SETUP.md                   start here — 14 steps, zero to working
 INSTALL_PROMPT.md          copy-paste install prompt
 INSTALL.md                 agent-executable install, 9 steps, with preflight
 indus-memory/              the skill bundle: SKILL.md + references/
@@ -237,7 +241,7 @@ docs/PHASE-4-PROJECTS.md   project memory and multilingual records
 docs/PHASE-5-LEARNING.md   corrections, proposals, the approval gate
 docs/PHASE-6-SYNC.md       git sync, union conflicts, pre-push secret scan
 docs/PHASE-7-VALIDATION.md what was tested, and what remains unverified
-docs/INDUS-SETUP.md       the setup that works on Indus, step by step
+docs/INDUS-SETUP.md       why that setup works, and the failure modes
 docs/CAPABILITY-FALLBACKS.md  what happens when a capability is missing
 docs/SECURITY-AND-PRIVACY.md  the plain-language privacy story
 docs/ADR.md                nine architecture decision records
