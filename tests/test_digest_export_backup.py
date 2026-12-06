@@ -1,0 +1,175 @@
+"""Tests for digest compilation, export, and backup/restore."""
+
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from indus_memory.digest import build_digest, write_digest
+from indus_memory.export import export_store
+from indus_memory.records import Approval, MemoryRecord, Source
+from indus_memory.store import ConflictError, Store, StoreError
+
+
+def record(**overrides):
+    fields = dict(
+        content="Prefers concise answers with no preamble.",
+        category="personal",
+        scope="global",
+        normalized_key="global:communication:verbosity",
+        source=Source(
+            conversation_id="conv_test",
+            channel="chat",
+            captured_at="2026-12-06T10:00:00Z",
+            quote="just the short version",
+        ),
+        created_at="2026-12-06T10:00:00Z",
+        updated_at="2026-12-06T10:00:00Z",
+    )
+    fields.update(overrides)
+    return MemoryRecord(**fields)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="indus-memory-test-"))
+        self.store = Store.init(self.tmp / "store")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+class TestDigest(Base):
+    def test_empty_store_still_renders_sections(self):
+        text = build_digest(self.store)
+        for heading in ("## Standing rules", "## About the user", "## Active projects"):
+            self.assertIn(heading, text)
+        self.assertIn("None approved yet.", text)
+
+    def test_includes_active_rule(self):
+        self.store.add(record(
+            content="Never modify files during diagnostic-only investigation.",
+            category="rule",
+            normalized_key="global:rule:diagnostic-only",
+            approval=Approval(required=True, approved_by="user",
+                              approved_at="2026-12-06T10:05:00Z"),
+        ))
+        self.assertIn("Never modify files", build_digest(self.store))
+
+    def test_excludes_superseded(self):
+        old = self.store.add(record())
+        new = self.store.add(record(content="Prefers long answers."))
+        self.store.resolve_supersession(new.id, keep="new")
+        text = build_digest(self.store)
+        self.assertIn("Prefers long answers.", text)
+        self.assertNotIn("no preamble", text)
+
+    def test_inferred_is_flagged(self):
+        self.store.add(record(
+            content="May prefer weekly reports.",
+            provenance="inferred",
+            confidence=0.4,
+        ))
+        self.assertIn("(unconfirmed)", build_digest(self.store))
+
+    def test_secret_content_withheld(self):
+        self.store.add(record(
+            content="Medical procedure scheduled for March.",
+            sensitivity="secret",
+        ))
+        text = build_digest(self.store)
+        self.assertNotIn("Medical procedure", text)
+        self.assertIn("secret record", text)
+
+    def test_budget_enforced(self):
+        for i in range(200):
+            self.store.add(record(
+                content=f"Episodic note number {i} about a long-running topic.",
+                category="episodic",
+                normalized_key=f"global:topic{i}:aspect",
+            ))
+        text = build_digest(self.store, max_tokens=400)
+        self.assertLessEqual(len(text) // 4, 450)
+
+    def test_write_updates_manifest(self):
+        write_digest(self.store)
+        self.assertIsNotNone(Store.open(self.store.root).manifest["last_digest_build"])
+        self.assertTrue((self.store.root / "digest/MEMORY.md").exists())
+
+
+class TestExport(Base):
+    def test_export_bundle(self):
+        self.store.add(record())
+        dest = export_store(self.store, self.tmp / "export")
+        for name in ("memories.json", "memories.jsonl", "rules.json",
+                     "proposals.json", "audit.jsonl", "MEMORY.md", "README.md"):
+            self.assertTrue((dest / name).exists(), name)
+        data = json.loads((dest / "memories.json").read_text())
+        self.assertEqual(len(data), 1)
+
+    def test_no_secret_flag(self):
+        self.store.add(record(content="Public fact about tooling.",
+                              normalized_key="global:tooling:choice"))
+        self.store.add(record(content="Private medical detail.",
+                              normalized_key="global:health:note", sensitivity="secret"))
+        dest = export_store(self.store, self.tmp / "export", include_secret=False)
+        text = (dest / "memories.json").read_text()
+        self.assertIn("Public fact", text)
+        self.assertNotIn("medical detail", text)
+
+
+class TestBackupRestore(Base):
+    def test_round_trip(self):
+        saved = self.store.add(record())
+        archive = self.store.backup(self.tmp / "snap.zip")
+        self.assertTrue(archive.exists())
+
+        restored = Store.restore(archive, self.tmp / "restored")
+        reopened = Store.open(restored)
+        self.assertEqual(reopened.get(saved.id).content, saved.content)
+
+    def test_restore_refuses_non_empty_without_force(self):
+        self.store.add(record())
+        archive = self.store.backup(self.tmp / "snap.zip")
+        target = self.tmp / "occupied"
+        target.mkdir()
+        (target / "keep.txt").write_text("x")
+        with self.assertRaises(ConflictError):
+            Store.restore(archive, target)
+
+    def test_restore_with_force_replaces(self):
+        saved = self.store.add(record())
+        archive = self.store.backup(self.tmp / "snap.zip")
+        target = self.tmp / "occupied"
+        target.mkdir()
+        (target / "stale.txt").write_text("x")
+        Store.restore(archive, target, force=True)
+        self.assertFalse((target / "stale.txt").exists())
+        self.assertEqual(Store.open(target).get(saved.id).id, saved.id)
+
+    def test_restore_rejects_non_store_archive(self):
+        bogus = self.tmp / "bogus"
+        bogus.mkdir()
+        (bogus / "hello.txt").write_text("not a store")
+        archive = shutil.make_archive(str(self.tmp / "bogus"), "zip", root_dir=str(bogus))
+        with self.assertRaises(StoreError):
+            Store.restore(archive, self.tmp / "target")
+
+    def test_restore_rejects_corrupt_records(self):
+        saved = self.store.add(record())
+        archive = self.store.backup(self.tmp / "snap.zip")
+        # Corrupt a record inside a fresh copy of the archive.
+        staged = self.tmp / "staged"
+        shutil.unpack_archive(str(archive), str(staged))
+        path = staged / "memories" / "personal.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        rows[0]["content"] = ""  # invalid: empty content
+        path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        bad = shutil.make_archive(str(self.tmp / "bad"), "zip", root_dir=str(staged))
+        with self.assertRaises(Exception):
+            Store.restore(bad, self.tmp / "target2")
+
+
+if __name__ == "__main__":
+    unittest.main()

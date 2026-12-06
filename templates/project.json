@@ -1,0 +1,98 @@
+{
+  "slug": "indus-memory",
+  "name": "Indus Memory",
+  "description": "Persistent memory for Indus — skill, private store, compiled digest.",
+  "status": "active",
+  "created_at": "2026-12-06T09:41:59Z",
+  "updated_at": "2026-12-06T09:41:59Z",
+  "stack": {
+    "languages": [
+      "Markdown",
+      "JSONL"
+    ],
+    "runtime": "none (Phase 1, native Indus)",
+    "storage": "private git repository",
+    "retrieval": "lexical, five-factor"
+  },
+  "architecture": {
+    "l0": "Knowledge Base digest (MEMORY.md, <=3000 tokens)",
+    "l1": "private git repo of JSONL records",
+    "l2": "Skill: SKILL.md + references/",
+    "l3": "Python engine — Phase 3, not yet built"
+  },
+  "decisions": [
+    {
+      "at": "2026-12-06",
+      "decision": "Skill is procedure, not a program",
+      "reason": "Indus documents no code execution",
+      "rejected": "shipping a Python package the agent imports",
+      "adr": "ADR-001"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Private git repo as durable store",
+      "reason": "only agent-writable durable store is a connector",
+      "rejected": "SQLite, vector DB, hosted service",
+      "adr": "ADR-002"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Knowledge Base holds a compiled digest, not the store",
+      "reason": "always-on availability; store cannot be updated from the agent side",
+      "rejected": "whole store in the KB",
+      "adr": "ADR-003"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Lexical retrieval, no embeddings",
+      "reason": "offline, deterministic, benchmarkable",
+      "rejected": "embedding-first retrieval",
+      "adr": "ADR-004"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Behavioural rules require explicit approval",
+      "reason": "auto-saved rules encode misunderstandings as policy",
+      "rejected": "confidence-threshold auto-save",
+      "adr": "ADR-005"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Forward-only capture, stated honestly",
+      "reason": "no conversation-history access exists",
+      "rejected": "inferring past conversations from descriptions",
+      "adr": "ADR-006"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "Three explicit modes (write/packet/local)",
+      "reason": "GitHub write access is unverified",
+      "rejected": "single best-effort path",
+      "adr": "ADR-007"
+    },
+    {
+      "at": "2026-12-06",
+      "decision": "No Python engine in Phase 1",
+      "reason": "must prove the platform layer first",
+      "rejected": "engine-first build",
+      "adr": "ADR-008"
+    }
+  ],
+  "open_issues": [
+    "Persistence self-test not yet run in a live Indus workspace",
+    "GitHub connector write scope unverified",
+    "Skill auto-invocation in plain chat unverified",
+    "Encryption not implemented in Phase 1",
+    "Python engine (retrieval, dedupe, benchmark) deferred to Phase 3"
+  ],
+  "progress_log": [
+    {
+      "at": "2026-12-06",
+      "note": "Phase 0 complete: Indus capability investigation and architecture design."
+    },
+    {
+      "at": "2026-12-06",
+      "note": "Phase 1 complete: skill, install flow, schema, digest, docs, examples."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# Generated exports and local state
+export/
+*.zip
+
+# Never commit secrets, even by accident
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
+# Local index (rebuildable from JSONL)
+.indus/

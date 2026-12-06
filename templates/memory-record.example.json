@@ -1,0 +1,48 @@
+{
+  "_comment": "Example of one memory record. This is the shape written to memories/*.jsonl — one JSON object per line, no array wrapper.",
+  "id": "mem_01J8Z3K9QX",
+  "schema_version": 1,
+  "category": "decision",
+  "scope": "project:billing-api",
+  "content": "Chose Postgres over SQLite for billing-api; SQLite failed on concurrent writes.",
+  "normalized_key": "project:billing-api:database",
+  "source": {
+    "conversation_id": "conv_2026-12-04_b7e1",
+    "message_refs": [
+      7,
+      8
+    ],
+    "channel": "chat",
+    "captured_at": "2026-12-04T14:22:31Z",
+    "quote": "We tried SQLite but it fell over with concurrent writes, so Postgres it is."
+  },
+  "created_at": "2026-12-04T14:23:02Z",
+  "updated_at": "2026-12-04T14:23:02Z",
+  "last_accessed_at": "2026-12-06T09:15:00Z",
+  "last_seen_at": "2026-12-04T14:23:02Z",
+  "access_count": 2,
+  "mention_count": 1,
+  "confidence": 0.95,
+  "provenance": "stated",
+  "validity": {
+    "status": "active",
+    "valid_from": "2026-12-04T14:23:02Z",
+    "valid_until": null,
+    "superseded_by": null
+  },
+  "sensitivity": "private",
+  "language": "en",
+  "tags": [
+    "database",
+    "postgres",
+    "sqlite",
+    "architecture"
+  ],
+  "hash": "sha256:4b1f8e2c9a7d3f6b5e0c8d2a1f4b7e9c3d6a8f2b5c1e4d7a0f3b6c9e2d5a8f1b",
+  "approval": {
+    "required": false,
+    "proposal_id": null,
+    "approved_by": null,
+    "approved_at": null
+  }
+}

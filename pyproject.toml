@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indus-memory"
+version = "1.0.0"
+description = "Persistent, auditable memory for Sarvam Indus — local-first store with a skill protocol"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Indus Memory contributors" }]
+keywords = ["indus", "sarvam", "memory", "agent", "local-first"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.scripts]
+indus-memory = "indus_memory.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-username/indus-memory"
+
+[tool.setuptools]
+packages = ["indus_memory"]

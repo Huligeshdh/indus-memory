@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "install_version": "0.1.0",
+  "mode": "write",
+  "l0": "kb",
+  "created_at": "2026-12-06T09:41:59Z",
+  "encryption": {
+    "enabled": false,
+    "mode": "none",
+    "note": "Phase 1 has no runtime engine and cannot encrypt. Set enabled=true only after applying git-crypt or age to this repo."
+  },
+  "counters": {
+    "memories": 0,
+    "rules": 0,
+    "projects": 0,
+    "pending_proposals": 0
+  },
+  "last_digest_build": null,
+  "last_sync": null,
+  "capabilities": {
+    "repo_read": true,
+    "repo_write": true,
+    "knowledge_base": true,
+    "kb_upload": true,
+    "skill_creation": true,
+    "skill_auto_invoke": null,
+    "scheduled_tasks": null,
+    "conversation_history": false
+  },
+  "notes": "capabilities is a record of what the preflight actually observed. null means untested."
+}

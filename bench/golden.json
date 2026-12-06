@@ -1,0 +1,405 @@
+{
+  "_comment": "Golden set for the retrieval benchmark. Records are matched by normalized_key, not by generated ids, so the set stays stable across runs. Negative queries expect NO results.",
+  "records": [
+    {
+      "key": "project:billing-api:database:choice",
+      "category": "decision",
+      "scope": "project:billing-api",
+      "content": "Chose Postgres over SQLite for billing-api; SQLite failed on concurrent writes.",
+      "quote": "Postgres it is",
+      "created": "2026-11-12T10:00:00Z"
+    },
+    {
+      "key": "project:billing-api:auth:mechanism",
+      "category": "project",
+      "scope": "project:billing-api",
+      "content": "billing-api auth uses JWT with refresh tokens stored in httpOnly cookies.",
+      "quote": "JWT with refresh tokens",
+      "created": "2026-11-12T10:10:00Z"
+    },
+    {
+      "key": "project:billing-api:payments:idempotency",
+      "category": "project",
+      "scope": "project:billing-api",
+      "content": "Charge endpoint uses an idempotency_keys table keyed on the request id.",
+      "quote": "insert and conflict on the key",
+      "created": "2026-11-12T10:20:00Z"
+    },
+    {
+      "key": "project:billing-api:deployment:target",
+      "category": "project",
+      "scope": "project:billing-api",
+      "content": "billing-api deploys to Fly.io across two regions using blue-green releases.",
+      "quote": "deploy to Fly",
+      "created": "2026-11-20T09:00:00Z"
+    },
+    {
+      "key": "project:billing-api:testing:coverage",
+      "category": "project",
+      "scope": "project:billing-api",
+      "content": "billing-api targets 80 percent test coverage, enforced in CI.",
+      "quote": "eighty percent or it fails",
+      "created": "2026-11-21T09:00:00Z"
+    },
+    {
+      "key": "project:billing-api:refunds:issue",
+      "category": "project",
+      "scope": "project:billing-api",
+      "content": "Webhook retries can duplicate refunds; unresolved.",
+      "quote": "refunds sometimes double",
+      "created": "2026-12-01T09:00:00Z"
+    },
+    {
+      "key": "project:indus-memory:storage:architecture",
+      "category": "project",
+      "scope": "project:indus-memory",
+      "content": "Memory store is a private GitHub repository of JSONL files, one record per line.",
+      "quote": "private repo of JSONL",
+      "created": "2026-12-06T09:00:00Z"
+    },
+    {
+      "key": "project:indus-memory:retrieval:method",
+      "category": "project",
+      "scope": "project:indus-memory",
+      "content": "Retrieval uses lexical five-factor scoring with no embeddings.",
+      "quote": "lexical, no embeddings",
+      "created": "2026-12-06T09:05:00Z"
+    },
+    {
+      "key": "project:indus-memory:learning:approval",
+      "category": "decision",
+      "scope": "project:indus-memory",
+      "content": "Behavioural rules require explicit user approval before they become active.",
+      "quote": "never save a rule without approval",
+      "created": "2026-12-06T09:10:00Z"
+    },
+    {
+      "key": "project:indus-memory:language:support",
+      "category": "project",
+      "scope": "project:indus-memory",
+      "content": "Records store a language code, and Hinglish is a first-class value.",
+      "quote": "Hinglish is a value",
+      "created": "2026-12-06T09:15:00Z"
+    },
+    {
+      "key": "project:mobile-app:framework:choice",
+      "category": "decision",
+      "scope": "project:mobile-app",
+      "content": "Chose React Native over Flutter for the mobile app.",
+      "quote": "React Native it is",
+      "created": "2026-10-02T10:00:00Z"
+    },
+    {
+      "key": "project:mobile-app:state:management",
+      "category": "project",
+      "scope": "project:mobile-app",
+      "content": "Mobile app uses Zustand for state management, not Redux.",
+      "quote": "Zustand, not Redux",
+      "created": "2026-10-05T10:00:00Z"
+    },
+    {
+      "key": "project:mobile-app:release:cadence",
+      "category": "project",
+      "scope": "project:mobile-app",
+      "content": "Mobile app ships every two weeks on a Thursday.",
+      "quote": "every second Thursday",
+      "created": "2026-10-10T10:00:00Z"
+    },
+    {
+      "key": "project:data-pipeline:orchestration:tool",
+      "category": "decision",
+      "scope": "project:data-pipeline",
+      "content": "Data pipeline is orchestrated with Airflow, migrated from cron.",
+      "quote": "we moved to Airflow",
+      "created": "2026-09-15T10:00:00Z"
+    },
+    {
+      "key": "project:data-pipeline:storage:warehouse",
+      "category": "project",
+      "scope": "project:data-pipeline",
+      "content": "Warehouse is BigQuery; raw events land in GCS first.",
+      "quote": "BigQuery for the warehouse",
+      "created": "2026-09-16T10:00:00Z"
+    },
+    {
+      "key": "project:data-pipeline:schema:registry",
+      "category": "project",
+      "scope": "project:data-pipeline",
+      "content": "Schema registry is Confluent, with Avro for event contracts.",
+      "quote": "Confluent and Avro",
+      "created": "2026-09-20T10:00:00Z"
+    },
+    {
+      "key": "project:data-pipeline:backfill:issue",
+      "category": "project",
+      "scope": "project:data-pipeline",
+      "content": "Airflow DAG for backfill times out past two hours.",
+      "quote": "backfill keeps timing out",
+      "created": "2026-11-28T10:00:00Z"
+    },
+    {
+      "key": "project:website:hosting:provider",
+      "category": "project",
+      "scope": "project:website",
+      "content": "Marketing website is hosted on Vercel with incremental static regeneration.",
+      "quote": "Vercel hosting",
+      "created": "2026-08-01T10:00:00Z"
+    },
+    {
+      "key": "project:website:analytics:tool",
+      "category": "decision",
+      "scope": "project:website",
+      "content": "Website analytics uses Plausible, with no cookies.",
+      "quote": "Plausible, no cookies",
+      "created": "2026-08-02T10:00:00Z"
+    },
+    {
+      "key": "global:communication:verbosity",
+      "category": "personal",
+      "scope": "global",
+      "content": "Prefers concise answers with no preamble.",
+      "quote": "just give me the short version",
+      "created": "2026-12-01T10:00:00Z"
+    },
+    {
+      "key": "global:communication:language",
+      "category": "personal",
+      "scope": "global",
+      "content": "Prefers English replies, with Tamil terms kept verbatim rather than translated.",
+      "quote": "keep the Tamil words as they are",
+      "created": "2026-12-01T10:05:00Z"
+    },
+    {
+      "key": "global:communication:format",
+      "category": "personal",
+      "scope": "global",
+      "content": "Prefers tables over long prose when comparing options.",
+      "quote": "put it in a table",
+      "created": "2026-12-02T10:00:00Z"
+    },
+    {
+      "key": "global:identity:role",
+      "category": "personal",
+      "scope": "global",
+      "content": "Backend engineer based in Bengaluru, working on payments systems.",
+      "quote": "I'm a backend engineer in Bengaluru",
+      "created": "2026-11-01T10:00:00Z"
+    },
+    {
+      "key": "global:identity:timezone",
+      "category": "personal",
+      "scope": "global",
+      "content": "Works in IST and is usually online between 10:00 and 19:00.",
+      "quote": "I'm on IST",
+      "created": "2026-11-01T10:05:00Z"
+    },
+    {
+      "key": "global:tooling:editor",
+      "category": "personal",
+      "scope": "global",
+      "content": "Uses Neovim rather than VS Code.",
+      "quote": "I use Neovim",
+      "created": "2026-11-05T10:00:00Z"
+    },
+    {
+      "key": "global:tooling:version-control",
+      "category": "personal",
+      "scope": "global",
+      "content": "Prefers git rebase over merge commits.",
+      "quote": "rebase, not merge",
+      "created": "2026-11-05T10:05:00Z"
+    },
+    {
+      "key": "global:health:checkup",
+      "category": "personal",
+      "scope": "global",
+      "sensitivity": "secret",
+      "content": "Medical checkup scheduled for March.",
+      "quote": "my checkup is in March",
+      "created": "2026-12-03T10:00:00Z"
+    },
+    {
+      "key": "global:finance:budget",
+      "category": "personal",
+      "scope": "global",
+      "sensitivity": "secret",
+      "content": "Monthly cloud budget is capped at 40,000 rupees.",
+      "quote": "cap it at forty thousand",
+      "created": "2026-12-03T10:05:00Z"
+    },
+    {
+      "key": "global:rule:diagnostic-only",
+      "category": "rule",
+      "scope": "global",
+      "content": "During diagnostic-only investigation, never create, modify or delete files.",
+      "quote": "don't modify any files when I ask for diagnosis",
+      "created": "2026-12-06T10:00:00Z"
+    },
+    {
+      "key": "global:rule:review-citations",
+      "category": "rule",
+      "scope": "global",
+      "content": "In code review, cite file and line for every point raised.",
+      "quote": "cite the file and line",
+      "created": "2026-12-06T10:05:00Z"
+    },
+    {
+      "key": "global:rule:no-preamble",
+      "category": "rule",
+      "scope": "global",
+      "content": "Lead with the answer, then the explanation.",
+      "quote": "answer first, explain later",
+      "created": "2026-12-06T10:10:00Z"
+    },
+    {
+      "key": "global:event:design-review",
+      "category": "episodic",
+      "scope": "global",
+      "content": "Design review with the platform team on 12 November 2026.",
+      "quote": "design review on the 12th",
+      "created": "2026-11-12T15:00:00Z"
+    },
+    {
+      "key": "global:event:migration-cutover",
+      "category": "episodic",
+      "scope": "global",
+      "content": "Billing migration cutover completed on 3 December 2026.",
+      "quote": "cutover went through",
+      "created": "2026-12-03T18:00:00Z"
+    },
+    {
+      "key": "global:event:meetup-talk",
+      "category": "episodic",
+      "scope": "global",
+      "content": "Spoke at a Bengaluru meetup about agent memory on 20 November 2026.",
+      "quote": "I'm speaking at the meetup",
+      "created": "2026-11-20T19:00:00Z"
+    },
+    {
+      "key": "global:language:hindi-preference",
+      "category": "personal",
+      "scope": "global",
+      "language": "hi",
+      "content": "मुझे छोटे और सीधे जवाब पसंद हैं।",
+      "quote": "मुझे छोटे जवाब पसंद हैं",
+      "created": "2026-12-04T10:00:00Z"
+    },
+    {
+      "key": "global:event:hinglish-reminder",
+      "category": "episodic",
+      "scope": "global",
+      "language": "hinglish",
+      "content": "Kal shaam ko deploy karna hai, mat bhoolna.",
+      "quote": "kal shaam deploy karna hai",
+      "created": "2026-12-05T10:00:00Z"
+    }
+  ],
+  "queries": [
+    {
+      "q": "what database did we pick for billing",
+      "expected": [
+        "project:billing-api:database:choice"
+      ]
+    },
+    {
+      "q": "how does billing auth work",
+      "expected": [
+        "project:billing-api:auth:mechanism"
+      ]
+    },
+    {
+      "q": "is the charge endpoint idempotent",
+      "expected": [
+        "project:billing-api:payments:idempotency"
+      ]
+    },
+    {
+      "q": "where does billing-api deploy",
+      "expected": [
+        "project:billing-api:deployment:target"
+      ]
+    },
+    {
+      "q": "what test coverage does billing target",
+      "expected": [
+        "project:billing-api:testing:coverage"
+      ]
+    },
+    {
+      "q": "which mobile framework did we choose",
+      "expected": [
+        "project:mobile-app:framework:choice"
+      ]
+    },
+    {
+      "q": "what state management does the mobile app use",
+      "expected": [
+        "project:mobile-app:state:management"
+      ]
+    },
+    {
+      "q": "how is the data pipeline orchestrated",
+      "expected": [
+        "project:data-pipeline:orchestration:tool"
+      ]
+    },
+    {
+      "q": "what warehouse do we use",
+      "expected": [
+        "project:data-pipeline:storage:warehouse"
+      ]
+    },
+    {
+      "q": "where is the marketing website hosted",
+      "expected": [
+        "project:website:hosting:provider"
+      ]
+    },
+    {
+      "q": "do you modify files during diagnosis",
+      "expected": [
+        "global:rule:diagnostic-only"
+      ]
+    },
+    {
+      "q": "what are the rules for code review",
+      "expected": [
+        "global:rule:review-citations"
+      ]
+    },
+    {
+      "q": "what happened at the design review",
+      "expected": [
+        "global:event:design-review"
+      ]
+    },
+    {
+      "q": "what is my timezone",
+      "expected": [
+        "global:identity:timezone"
+      ]
+    },
+    {
+      "q": "how do you want answers formatted, tables or prose",
+      "expected": [
+        "global:communication:format"
+      ]
+    },
+    {
+      "q": "quantum chromodynamics lattice spacing",
+      "expected": []
+    },
+    {
+      "q": "recipe for biryani",
+      "expected": []
+    },
+    {
+      "q": "volcanic eruption in iceland",
+      "expected": []
+    },
+    {
+      "q": "who won the 1994 football world cup",
+      "expected": []
+    }
+  ]
+}
