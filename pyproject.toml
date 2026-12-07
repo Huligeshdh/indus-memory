@@ -9,7 +9,7 @@ description = "Persistent, auditable memory for Sarvam Indus — local-first sto
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Indus Memory contributors" }]
+authors = [{ name = "Huligesh D H", email = "huligeshdh10@gmail.com" }]
 keywords = ["indus", "sarvam", "memory", "agent", "local-first"]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -23,7 +23,7 @@ dependencies = []
 indus-memory = "indus_memory.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/your-username/indus-memory"
+Homepage = "https://github.com/Huligeshdh/indus-memory"
 
 [tool.setuptools]
 packages = ["indus_memory"]
