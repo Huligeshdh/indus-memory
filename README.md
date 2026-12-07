@@ -213,8 +213,13 @@ python -m indus_memory rebuild ~/.indus-memory      # compile the digest
 python -m indus_memory validate-install ~/.indus-memory
 ```
 
+
 Or `pip install -e .` and drop the `python -m` prefix. Full reference:
 [`docs/PHASE-2-STORE.md`](docs/PHASE-2-STORE.md).
+
+These are stdlib `unittest` cases. Running them through `pytest` collects
+213 of the 263 — the rest are discovered only by `unittest discover`, so use
+that command for the full suite. CI runs both the tests and the benchmark.
 
 The store writes the **same JSONL format** the skill reads — one format, two writers,
 so the CLI and Indus never disagree about what a memory looks like.
